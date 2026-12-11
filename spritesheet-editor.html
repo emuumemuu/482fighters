@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spritesheet Editor / Preview</title>
+  <style>
+    * {
+      box-sizing: border-box
+    }
+
+    :root {
+      --bg: #f4f5f7;
+      --card: #fff;
+      --line: #e2e5ea;
+      --text: #1a1d21;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --accent2: #1d4ed8;
+      --danger: #dc2626;
+      --play: #ea580c
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text)
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #111827;
+      color: #fff;
+      padding: 14px 18px
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 18px
+    }
+
+    header p {
+      margin: 4px 0 0;
+      color: #cbd5e1;
+      font-size: 12px
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px
+    }
+
+    .grid-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px
+    }
+
+    input[type=number],
+    select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff
+    }
+
+    input[type=range] {
+      width: 100%
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: 600
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff
+    }
+
+    .btn-primary:hover {
+      background: var(--accent2)
+    }
+
+    .btn-ghost {
+      background: #eef2ff;
+      color: #1e40af
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #991b1b
+    }
+
+    .btn-dark {
+      background: #111827;
+      color: #fff
+    }
+
+    .btn-play {
+      background: var(--play);
+      color: #fff;
+      min-width: 140px
+    }
+
+    .btn-play.paused {
+      background: #16a34a
+    }
+
+    .file-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer
+    }
+
+    .file-btn input {
+      display: none
+    }
+
+    .info {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: #374151
+    }
+
+    .info b {
+      color: #111827
+    }
+
+    .warn {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none
+    }
+
+    .warn.show {
+      display: block
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 0;
+      background: #e5e7eb;
+      padding: 4px;
+      border-radius: 999px;
+      width: max-content
+    }
+
+    .mode-switch button {
+      border-radius: 999px;
+      padding: 9px 20px;
+      background: transparent;
+      color: #374151
+    }
+
+    .mode-switch button.active {
+      background: #111827;
+      color: #fff
+    }
+
+    .canvas-wrap {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      overflow: auto;
+      max-height: 72vh
+    }
+
+    .canvas-inner {
+      margin: 0 auto;
+      width: max-content
+    }
+
+    #grid {
+      position: relative;
+      background: #fff;
+      box-shadow: 0 0 0 1px #cbd5e1;
+      touch-action: none;
+      user-select: none;
+      overflow: hidden
+    }
+
+    #grid.checker {
+      background-color: #fff;
+      background-image: linear-gradient(45deg, #e5e7eb 25%, transparent 25%), linear-gradient(-45deg, #e5e7eb 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e5e7eb 75%), linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0
+    }
+
+    #grid.show-lines {
+      background-image: linear-gradient(to right, rgba(0, 0, 0, .12) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 0, 0, .12) 1px, transparent 1px)
+    }
+
+    #grid.checker.show-lines {
+      background-image: linear-gradient(45deg, #e5e7eb 25%, transparent 25%), linear-gradient(-45deg, #e5e7eb 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e5e7eb 75%), linear-gradient(-45deg, transparent 75%, #e5e7eb 75%), linear-gradient(to right, rgba(0, 0, 0, .14) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 0, 0, .14) 1px, transparent 1px)
+    }
+
+    .item {
+      position: absolute;
+      border: 1px solid rgba(0, 0, 0, .08);
+      background: #fff;
+      overflow: hidden;
+      cursor: grab
+    }
+
+    .item img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none
+    }
+
+    .item .tag {
+      position: absolute;
+      left: 6px;
+      bottom: 6px;
+      background: rgba(0, 0, 0, .68);
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      max-width: calc(100% - 12px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none
+    }
+
+    .item .pos {
+      position: absolute;
+      left: 6px;
+      top: 6px;
+      background: rgba(255, 255, 255, .9);
+      color: #111827;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      pointer-events: none
+    }
+
+    .item .frame-no {
+      position: absolute;
+      right: 6px;
+      top: 6px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      pointer-events: none
+    }
+
+    .item .frame-toggle {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      z-index: 3;
+      font-size: 11px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: #fff;
+      color: #111827;
+      border: 1px solid #d1d5db;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .15)
+    }
+
+    .item .frame-toggle.off {
+      background: #6b7280;
+      color: #fff;
+      border-color: #6b7280
+    }
+
+    .item .jump-btn {
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      font-size: 11px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: #111827;
+      color: #fff;
+      border: 0;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+      white-space: nowrap
+    }
+
+    .item .jump-btn:disabled {
+      opacity: .45
+    }
+
+    .item.preview-item {
+      cursor: pointer
+    }
+
+    .item.selected {
+      outline: 3px solid var(--accent);
+      outline-offset: -1px;
+      z-index: 5
+    }
+
+    .item.dragging {
+      opacity: .92;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .28);
+      z-index: 20;
+      cursor: grabbing
+    }
+
+    .item.excluded {
+      opacity: .42;
+      filter: grayscale(1)
+    }
+
+    .item.excluded img {
+      opacity: .7
+    }
+
+    .item.playing {
+      outline: 4px solid var(--play);
+      outline-offset: -1px;
+      z-index: 8;
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, .35), 0 8px 24px rgba(234, 88, 12, .35)
+    }
+
+    .item.playing .frame-no {
+      background: var(--play)
+    }
+
+    .empty {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9ca3af;
+      font-size: 14px;
+      text-align: center;
+      padding: 20px;
+      pointer-events: none
+    }
+
+    .detail {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center
+    }
+
+    .detail p {
+      margin: 0;
+      font-size: 13px;
+      color: #374151;
+      word-break: break-all
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted)
+    }
+
+    .preview-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 14px;
+      align-items: start
+    }
+
+    .preview-stage {
+      background: #111827;
+      border-radius: 10px;
+      aspect-ratio: 4/3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative
+    }
+
+    .preview-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block
+    }
+
+    .preview-stage .no-frame {
+      color: #9ca3af;
+      font-size: 13px;
+      padding: 16px;
+      text-align: center
+    }
+
+    #grid.preview-bg-white {
+      background: #fff
+    }
+
+    #grid.preview-bg-black {
+      background: #111827
+    }
+
+    #grid.preview-bg-checker {
+      background-color: #fff;
+      background-image: linear-gradient(45deg, #e5e7eb 25%, transparent 25%), linear-gradient(-45deg, #e5e7eb 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e5e7eb 75%), linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0
+    }
+
+    #grid.preview-bg-white.show-lines {
+      background-image: linear-gradient(to right, rgba(0, 0, 0, .14) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 0, 0, .14) 1px, transparent 1px)
+    }
+
+    #grid.preview-bg-black.show-lines {
+      background-image: linear-gradient(to right, rgba(255, 255, 255, .22) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, .22) 1px, transparent 1px)
+    }
+
+    #grid.preview-bg-checker.show-lines {
+      background-image: linear-gradient(45deg, #e5e7eb 25%, transparent 25%), linear-gradient(-45deg, #e5e7eb 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e5e7eb 75%), linear-gradient(-45deg, transparent 75%, #e5e7eb 75%), linear-gradient(to right, rgba(0, 0, 0, .14) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 0, 0, .14) 1px, transparent 1px)
+    }
+
+    #grid.preview-mode .item {
+      background: transparent
+    }
+
+    #grid.preview-bg-black .empty {
+      color: #a5b4fc
+    }
+
+    .preview-stage.bg-white {
+      background: #fff
+    }
+
+    .preview-stage.bg-black {
+      background: #000
+    }
+
+    .preview-stage.bg-checker {
+      background-color: #fff;
+      background-image: linear-gradient(45deg, #e5e7eb 25%, transparent 25%), linear-gradient(-45deg, #e5e7eb 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e5e7eb 75%), linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0
+    }
+
+    .preview-stage.bg-black .no-frame {
+      color: #e5e7eb
+    }
+
+    .progress {
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden
+    }
+
+    .progress div {
+      height: 100%;
+      background: var(--play);
+      width: 0%
+    }
+
+    .hidden {
+      display: none !important
+    }
+
+    .checkbox {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      font-size: 13px;
+      color: #374151
+    }
+
+    .checkbox input {
+      width: 16px;
+      height: 16px
+    }
+
+    @media(max-width:760px) {
+      .preview-layout {
+        grid-template-columns: 1fr
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Spritesheet Editor / Preview</h1>
+    <p>Editorで配置 → Previewでコマ選択・再生。</p>
+  </header>
+  <main>
+    <section class="panel">
+      <div class="mode-switch">
+        <button id="modeEditorBtn" class="active">Editor</button>
+        <button id="modePreviewBtn">Preview</button>
+      </div>
+      <p class="small" style="margin:8px 0 0">Editor：配置・移動・削除・PNG書き出し ／ Preview：コマ選択・再生
+      </p>
+    </section>
+    <div id="editorPanel">
+      <section class="panel">
+        <div class="grid-controls">
+          <div><label>セル 横 px</label><input id="cellW" type="number" min="1" max="4096" value="128"></div>
+          <div><label>セル 縦 px</label><input id="cellH" type="number" min="1" max="4096" value="128"></div>
+          <div><label>横のマス数</label><input id="cols" type="number" min="1" max="50" value="8"></div>
+          <div><label>縦のマス数</label><input id="rows" type="number" min="1" max="50" value="8"></div>
+          <div><label>はめ込み方</label><select id="fit">
+              <option value="contain">収まる（歪みなし・余白あり）</option>
+              <option value="cover">覆う（歪みなし・切り取り）</option>
+              <option value="stretch">引き伸ばす（セルぴったり）</option>
+            </select></div>
+          <div><label>背景</label><select id="bg">
+              <option value="transparent">透明</option>
+              <option value="white">白</option>
+              <option value="black">黒</option>
+            </select></div>
+          <div><label>プレビュー表示倍率 <span id="zoomLabel">80%</span></label><input id="zoom" type="range" min="20" max="200"
+              value="80"></div>
+          <div><label>グリッド線</label><select id="showLines">
+              <option value="on">表示</option>
+              <option value="off">非表示</option>
+            </select></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn-ghost" id="exampleBtn">例：128×256・4×6 にする</button>
+          <button class="btn-ghost" id="applyBtn">グリッドを適用</button>
+          <span class="small">※ グリッドを変えても配置（列・行）は維持されます</span>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="row">
+          <label class="file-btn">＋ 画像を追加<input id="fileInput" type="file" accept="image/*" multiple></label>
+          <button class="btn-dark" id="exportBtn">PNGで書き出す</button>
+          <button class="btn-ghost" id="clearBtn">全部クリア</button>
+        </div>
+        <div class="info" style="margin-top:10px">
+          <span>配置：<b id="countLabel">0</b> / <b id="totalLabel">24</b> 枚</span>
+          <span>出力サイズ：<b id="sizeLabel">1536 × 512 px</b></span>
+          <span>ドラッグで移動 / クリックで選択</span>
+        </div>
+        <div id="warn" class="warn" style="margin-top:10px"></div>
+      </section>
+    </div>
+    <div id="previewPanel" class="hidden">
+      <section class="panel">
+        <div class="preview-layout">
+          <div>
+            <div class="preview-stage bg-checker" id="previewStage"><img id="previewImg" alt="">
+              <div id="previewEmpty" class="no-frame">再生コマがありません<br>下のグリッドで画像をクリックしてコマをONにしてください</div>
+            </div>
+            <p id="previewFile" style="margin:8px 0 0;font-size:13px;word-break:break-all"></p>
+            <p class="small" id="previewMeta"></p>
+          </div>
+          <div>
+            <div class="row" style="margin-bottom:10px">
+              <span style="font-size:13px">再生コマ選択：<b id="previewFrameCount">0</b> 枚 — グリッドの画像をクリックで ON / OFF</span>
+              <button class="btn-ghost" id="allOnBtn">全コマON</button>
+              <button class="btn-ghost" id="allOffBtn">全コマOFF</button>
+            </div>
+            <div class="row">
+              <button class="btn-play" id="playBtn">▶ 再生</button>
+              <button class="btn-ghost" id="prevBtn">◀ 1コマ戻る</button>
+              <button class="btn-ghost" id="nextBtn">1コマ進む ▶</button>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <div style="flex:1;min-width:160px"><label>再生スピード fps</label><input id="fpsInput" type="number" min="1"
+                  max="60" value="12"></div>
+              <div style="flex:1;min-width:160px"><label>fps スライダー</label><input id="fpsRange" type="range" min="1"
+                  max="60" value="12"></div>
+              <label class="checkbox" style="margin-top:18px"><input id="loopCheck" type="checkbox" checked>
+                ループする</label>
+              <div style="flex:1;min-width:200px"><label>Previewの背景（表示のみ）</label><select id="previewBg">
+                  <option value="white">白</option>
+                  <option value="black">黒</option>
+                  <option value="checker" selected>チェック柄</option>
+                </select></div>
+            </div>
+            <div style="margin-top:12px">
+              <div class="row" style="justify-content:space-between"><span id="frameCounter"
+                  style="font-size:14px;font-weight:700">0 / 0 コマ</span><span id="playState"
+                  style="font-size:13px;color:#6b7280">停止中</span></div>
+              <div class="progress" style="margin-top:6px">
+                <div id="progressBar"></div>
+              </div>
+              <input id="scrub" type="range" min="0" max="0" value="0" style="margin-top:6px">
+              <p class="small" style="margin:6px 0 0">グリッドの画像をクリックでコマON / OFF、ダブルクリックでそのコマにジャンプします。一時停止中に ◀ ▶
+                で1コマずつ移動できます。再生中のコマはオレンジの枠で表示されます。Previewの背景は表示だけのもので、PNG書き出しには影響しません。</p>
+            </div>
+          </div>
+        </div>
+        <div id="previewWarn" class="warn" style="margin-top:12px"></div>
+      </section>
+    </div>
+    <section class="canvas-wrap">
+      <div class="canvas-inner">
+        <div id="grid"></div>
+      </div>
+    </section>
+    <section class="panel detail" id="editorDetail">
+      <div>
+        <p id="selectedInfo">選択中の画像：なし — 画像をクリックするとここに詳細が出ます。</p>
+        <p class="small" id="selectedMeta"></p>
+      </div>
+      <div class="row"><button class="btn-danger" id="deleteBtn">選択した画像を削除</button></div>
+    </section>
+    <section class="panel">
+      <p style="margin:0;font-size:13px;line-height:1.7;color:#374151"><b>使い方：</b>Editorで画像を追加・配置 →
+        Previewに切り替え、グリッドの画像をクリックして再生するコマを決める → 再生ボタンで左上から右下へ順番に再生。ファイルはブラウザ内でのみ処理され、サーバーには送られません。</p>
+    </section>
+  </main>
+  <script>
+    const $ = id => document.getElementById(id);
+    const state = { cellW: 256, cellH: 128, cols: 6, rows: 4, fit: 'contain', bg: 'transparent', zoom: 0.8, showLines: true };
+    let mode = 'editor';
+    let images = [];
+    let selectedId = null;
+    let uid = 1;
+    let drag = null;
+    let playback = { playing: false, index: 0, timer: null, fps: 12, loop: true };
+    let previewBg = 'checker';
+    function canvasSize() { return { w: state.cellW * state.cols, h: state.cellH * state.rows }; }
+    function orderedFrames() { return images.filter(i => i.included).sort((a, b) => (a.row - b.row) || (a.col - b.col)); }
+    function findEmpty() { const used = new Set(images.map(i => i.col + ',' + i.row)); for (let r = 0; r < state.rows; r++) for (let c = 0; c < state.cols; c++) if (!used.has(c + ',' + r)) return { col: c, row: r }; return null; }
+    function showWarn(msg, target) { const el = target || $('warn'); if (!msg) { el.classList.remove('show'); el.textContent = ''; return; } el.textContent = msg; el.classList.add('show'); }
+    function syncInputs() {
+      $('cellW').value = state.cellW; $('cellH').value = state.cellH; $('cols').value = state.cols; $('rows').value = state.rows;
+      $('fit').value = state.fit; $('bg').value = state.bg; $('zoom').value = Math.round(state.zoom * 100);
+      $('zoomLabel').textContent = Math.round(state.zoom * 100) + '%';
+      $('showLines').value = state.showLines ? 'on' : 'off';
+      const s = canvasSize();
+      $('sizeLabel').textContent = s.w + ' × ' + s.h + ' px';
+      $('totalLabel').textContent = state.cols * state.rows;
+      $('countLabel').textContent = images.length;
+      const _pf = $('previewFrameCount'); if (_pf) _pf.textContent = orderedFrames().length;
+      $('fpsInput').value = playback.fps; $('fpsRange').value = playback.fps;
+      const _pb = $('previewBg'); if (_pb) _pb.value = previewBg;
+      const _ps = $('previewStage'); if (_ps) _ps.className = 'preview-stage bg-' + previewBg;
+    }
+    function toggleFrame(item) {
+      if (playback.playing) pausePlayback();
+      item.included = !item.included;
+      const f = orderedFrames();
+      if (playback.index >= f.length) playback.index = 0;
+      render();
+    }
+    function render() {
+      syncInputs();
+      const grid = $('grid');
+      const s = canvasSize();
+      grid.style.width = (s.w * state.zoom) + 'px';
+      grid.style.height = (s.h * state.zoom) + 'px';
+      grid.className = '';
+      if (mode === 'preview') {
+        grid.classList.add('preview-mode');
+        grid.classList.add('preview-bg-' + previewBg);
+        if (state.showLines) grid.classList.add('show-lines');
+        if (state.showLines) grid.style.backgroundSize = (state.cellW * state.zoom) + 'px ' + (state.cellH * state.zoom) + 'px';
+      } else {
+        if (state.bg === 'transparent') grid.classList.add('checker');
+        if (state.bg === 'black') grid.style.background = '#111827';
+        if (state.bg === 'white') grid.style.background = '#fff';
+        if (state.showLines) grid.classList.add('show-lines');
+        if (state.showLines) grid.style.backgroundSize = (state.cellW * state.zoom) + 'px ' + (state.cellH * state.zoom) + 'px';
+      }
+      grid.innerHTML = '';
+      const frames = orderedFrames();
+      const orderMap = new Map(frames.map((f, i) => [f.id, i]));
+      const currentFrame = mode === 'preview' ? frames[playback.index] : null;
+      if (images.length === 0) {
+        const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'ここに画像が並びます\nEditorで「＋ 画像を追加」から複数ファイルを選べます'; grid.appendChild(e);
+      } else {
+        images.forEach(item => {
+          const div = document.createElement('div');
+          let cls = 'item';
+          if (item.id === selectedId && mode === 'editor') cls += ' selected';
+          if (mode === 'preview') {
+            if (!item.included) cls += ' excluded';
+            if (currentFrame && item.id === currentFrame.id) cls += ' playing';
+            cls += ' preview-item';
+          }
+          div.className = cls;
+          div.style.left = (item.col * state.cellW * state.zoom) + 'px';
+          div.style.top = (item.row * state.cellH * state.zoom) + 'px';
+          div.style.width = (state.cellW * state.zoom) + 'px';
+          div.style.height = (state.cellH * state.zoom) + 'px';
+          const img = document.createElement('img'); img.src = item.dataUrl; img.alt = item.name;
+          img.style.objectFit = state.fit === 'contain' ? 'contain' : state.fit === 'cover' ? 'cover' : 'fill';
+          img.draggable = false;
+          const pos = document.createElement('span'); pos.className = 'pos'; pos.textContent = (item.col + 1) + ' , ' + (item.row + 1);
+          const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = item.name;
+          div.appendChild(img); div.appendChild(pos); div.appendChild(tag);
+          if (mode === 'preview' && item.included) {
+            const no = document.createElement('span'); no.className = 'frame-no'; no.textContent = 'コマ ' + (orderMap.get(item.id) + 1); div.appendChild(no);
+          }
+          if (mode === 'editor') {
+            div.addEventListener('pointerdown', e => onPointerDown(e, item, div));
+          } else {
+            const tog = document.createElement('button'); tog.className = 'frame-toggle' + (item.included ? '' : ' off'); tog.textContent = item.included ? 'コマ ✓' : 'コマ ✗';
+            tog.addEventListener('click', e => { e.stopPropagation(); toggleFrame(item); });
+            div.appendChild(tog);
+            const jump = document.createElement('button'); jump.className = 'jump-btn'; jump.textContent = '▶ ここから'; jump.disabled = !item.included;
+            jump.addEventListener('click', e => { e.stopPropagation(); if (!item.included) return; pausePlayback(); const idx = frames.findIndex(f => f.id === item.id); if (idx >= 0) playback.index = idx; render(); updatePreviewUI(); });
+            div.appendChild(jump);
+            div.addEventListener('click', () => { toggleFrame(item); });
+            div.addEventListener('dblclick', () => { if (!item.included) return; pausePlayback(); const idx = frames.findIndex(f => f.id === item.id); if (idx >= 0) playback.index = idx; render(); updatePreviewUI(); });
+          }
+          grid.appendChild(div);
+        });
+      }
+      updateSelectedInfo();
+      updatePreviewUI();
+    }
+    function updateSelectedInfo() {
+      const item = images.find(i => i.id === selectedId);
+      if (!item) { $('selectedInfo').textContent = '選択中の画像：なし — 画像をクリックするとここに詳細が出ます。'; $('selectedMeta').textContent = ''; return; }
+      $('selectedInfo').textContent = '選択中：' + item.name + '（ ' + (item.col + 1) + '列目 , ' + (item.row + 1) + '行目 ）';
+      $('selectedMeta').textContent = '元サイズ ' + item.nw + ' × ' + item.nh + ' px / セル ' + state.cellW + ' × ' + state.cellH + ' px / はめ込み ' + $('fit').selectedOptions[0].textContent + ' / コマの選択はPreviewモードで行います';
+    }
+    function onPointerDown(e, item, div) {
+      if (mode !== 'editor') return;
+      e.preventDefault();
+      const grid = $('grid');
+      const startX = e.clientX, startY = e.clientY;
+      const startCol = item.col, startRow = item.row;
+      drag = { item, div, startX, startY, startCol, startRow, moved: false };
+      div.setPointerCapture(e.pointerId);
+      const move = (ev) => {
+        if (!drag) return;
+        const dx = ev.clientX - startX, dy = ev.clientY - startY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) { drag.moved = true; div.classList.add('dragging'); }
+        if (drag.moved) { div.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; }
+      };
+      const up = (ev) => {
+        div.removeEventListener('pointermove', move); div.removeEventListener('pointerup', up);
+        if (!drag) return;
+        const wasMoved = drag.moved;
+        div.style.transform = ''; div.classList.remove('dragging');
+        if (!wasMoved) { selectedId = item.id; render(); drag = null; return; }
+        const r = grid.getBoundingClientRect();
+        const x = (ev.clientX - r.left) / (state.cellW * state.zoom);
+        const y = (ev.clientY - r.top) / (state.cellH * state.zoom);
+        let tc = Math.floor(x), tr = Math.floor(y);
+        tc = Math.max(0, Math.min(state.cols - 1, tc)); tr = Math.max(0, Math.min(state.rows - 1, tr));
+        if (tc !== startCol || tr !== startRow) {
+          const other = images.find(o => o.id !== item.id && o.col === tc && o.row === tr);
+          if (other) { other.col = startCol; other.row = startRow; }
+          item.col = tc; item.row = tr;
+        }
+        drag = null; render();
+      };
+      div.addEventListener('pointermove', move); div.addEventListener('pointerup', up);
+    }
+    function loadFiles(list) {
+      const files = Array.from(list || []).filter(f => f.type.startsWith('image/'));
+      if (!files.length) { showWarn('画像ファイルが見つかりませんでした。'); return; }
+      showWarn('');
+      let overflow = 0;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const pos = findEmpty();
+            let col, row;
+            if (pos) { col = pos.col; row = pos.row; } else { overflow++; col = state.cols - 1; row = state.rows - 1; }
+            images.push({ id: uid++, name: file.name, dataUrl: reader.result, nw: img.naturalWidth, nh: img.naturalHeight, col, row, included: true });
+            if (overflow > 0) showWarn('マスが足りません。' + overflow + '枚が最後のマスに重なっています。グリッドを増やすか、不要な画像を削除してください。');
+            render();
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    function applyGrid() {
+      const cw = Math.max(1, parseInt($('cellW').value) || 256);
+      const ch = Math.max(1, parseInt($('cellH').value) || 128);
+      const c = Math.max(1, Math.min(50, parseInt($('cols').value) || 6));
+      const r = Math.max(1, Math.min(50, parseInt($('rows').value) || 4));
+      state.cellW = cw; state.cellH = ch; state.cols = c; state.rows = r;
+      state.fit = $('fit').value; state.bg = $('bg').value; state.zoom = (parseInt($('zoom').value) || 80) / 100;
+      state.showLines = $('showLines').value === 'on';
+      images.forEach(item => {
+        if (item.col >= state.cols || item.row >= state.rows) {
+          const empty = findEmpty();
+          if (empty) { item.col = empty.col; item.row = empty.row; } else { item.col = Math.min(item.col, state.cols - 1); item.row = Math.min(item.row, state.rows - 1); }
+        }
+      });
+      render();
+    }
+    async function exportPNG() {
+      if (images.length === 0) { showWarn('書き出す画像がありません。'); return; }
+      const s = canvasSize();
+      const canvas = document.createElement('canvas'); canvas.width = s.w; canvas.height = s.h;
+      const ctx = canvas.getContext('2d');
+      if (state.bg === 'white') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, s.w, s.h); }
+      if (state.bg === 'black') { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, s.w, s.h); }
+      for (const item of images) {
+        const img = new Image(); img.src = item.dataUrl; await new Promise(res => { img.onload = res; img.onerror = res; });
+        const x = item.col * state.cellW, y = item.row * state.cellH, cw = state.cellW, ch = state.cellH;
+        if (state.fit === 'stretch') { ctx.drawImage(img, x, y, cw, ch); continue; }
+        const scale = state.fit === 'contain' ? Math.min(cw / item.nw, ch / item.nh) : Math.max(cw / item.nw, ch / item.nh);
+        const dw = item.nw * scale, dh = item.nh * scale;
+        if (state.fit === 'contain') { ctx.drawImage(img, x + (cw - dw) / 2, y + (ch - dh) / 2, dw, dh); }
+        else { ctx.save(); ctx.beginPath(); ctx.rect(x, y, cw, ch); ctx.clip(); ctx.drawImage(img, x + (cw - dw) / 2, y + (ch - dh) / 2, dw, dh); ctx.restore(); }
+      }
+      canvas.toBlob(blob => {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'grid.png'; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      }, 'image/png');
+    }
+    function setMode(m) {
+      pausePlayback();
+      mode = m;
+      $('modeEditorBtn').classList.toggle('active', m === 'editor');
+      $('modePreviewBtn').classList.toggle('active', m === 'preview');
+      $('editorPanel').classList.toggle('hidden', m !== 'editor');
+      $('editorDetail').classList.toggle('hidden', m !== 'editor');
+      $('previewPanel').classList.toggle('hidden', m !== 'preview');
+      if (m === 'preview') {
+        playback.index = 0;
+        if (orderedFrames().length === 0) showWarn('再生コマがありません。Previewのグリッドで画像をクリックしてコマをONにしてください。', $('previewWarn'));
+        else showWarn('', $('previewWarn'));
+      } else {
+        showWarn('', $('previewWarn'));
+      }
+      render();
+    }
+    function startPlayback() {
+      const frames = orderedFrames();
+      if (frames.length === 0) { showWarn('再生コマがありません。Previewのグリッドでコマを選んでください。', $('previewWarn')); return; }
+      if (frames.length === 1) { showWarn('再生コマが1枚だけです。2枚以上選ぶとアニメーションになります。', $('previewWarn')); }
+      else showWarn('', $('previewWarn'));
+      if (playback.index >= frames.length) playback.index = 0;
+      playback.playing = true;
+      clearInterval(playback.timer);
+      playback.timer = setInterval(() => {
+        const f = orderedFrames();
+        if (f.length === 0) { pausePlayback(); return; }
+        if (playback.index >= f.length - 1) {
+          if (playback.loop) { playback.index = 0; } else { playback.index = f.length - 1; pausePlayback(); render(); return; }
+        } else playback.index++;
+        render();
+      }, 1000 / Math.max(1, playback.fps));
+      render();
+    }
+    function pausePlayback() {
+      playback.playing = false;
+      if (playback.timer) { clearInterval(playback.timer); playback.timer = null; }
+      render();
+    }
+    function step(dir) {
+      const frames = orderedFrames();
+      if (frames.length === 0) return;
+      const wasPlaying = playback.playing;
+      if (wasPlaying) pausePlayback();
+      let idx = playback.index + dir;
+      if (playback.loop) { idx = (idx + frames.length) % frames.length; }
+      else idx = Math.max(0, Math.min(frames.length - 1, idx));
+      playback.index = idx;
+      render();
+    }
+    function updatePreviewUI() {
+      const frames = orderedFrames();
+      const cur = frames[playback.index];
+      $('playBtn').textContent = playback.playing ? '⏸ 一時停止' : '▶ 再生';
+      $('playBtn').classList.toggle('paused', !playback.playing);
+      $('playState').textContent = playback.playing ? '再生中… ' + playback.fps + 'fps' : '一時停止中';
+      if (frames.length === 0) {
+        $('frameCounter').textContent = '0 / 0 コマ';
+        $('previewFile').textContent = ''; $('previewMeta').textContent = '';
+        $('previewImg').style.display = 'none'; $('previewEmpty').style.display = 'block';
+        $('scrub').max = 0; $('scrub').value = 0; $('progressBar').style.width = '0%';
+        return;
+      }
+      if (!cur) playback.index = 0;
+      const f = frames[playback.index] || frames[0];
+      $('frameCounter').textContent = (playback.index + 1) + ' / ' + frames.length + ' コマ';
+      $('previewFile').textContent = f.name + '（ ' + (f.col + 1) + '列目 , ' + (f.row + 1) + '行目 ）';
+      $('previewMeta').textContent = '元サイズ ' + f.nw + ' × ' + f.nh + ' px / コマ順は左上 → 右下';
+      $('previewImg').src = f.dataUrl; $('previewImg').style.display = 'block'; $('previewEmpty').style.display = 'none';
+      $('scrub').max = frames.length - 1; $('scrub').value = playback.index;
+      $('progressBar').style.width = ((playback.index + 1) / frames.length * 100) + '%';
+    }
+    $('modeEditorBtn').addEventListener('click', () => setMode('editor'));
+    $('modePreviewBtn').addEventListener('click', () => setMode('preview'));
+    $('playBtn').addEventListener('click', () => { if (playback.playing) pausePlayback(); else startPlayback(); });
+    $('prevBtn').addEventListener('click', () => step(-1));
+    $('nextBtn').addEventListener('click', () => step(1));
+    $('scrub').addEventListener('input', e => { pausePlayback(); playback.index = parseInt(e.target.value) || 0; render(); });
+    function setFps(v) {
+      playback.fps = Math.max(1, Math.min(60, parseInt(v) || 12));
+      $('fpsInput').value = playback.fps; $('fpsRange').value = playback.fps;
+      if (playback.playing) { startPlayback(); } else render();
+    }
+    $('fpsInput').addEventListener('change', e => setFps(e.target.value));
+    $('fpsRange').addEventListener('input', e => setFps(e.target.value));
+    $('loopCheck').addEventListener('change', e => { playback.loop = e.target.checked; });
+    $('previewBg').addEventListener('change', e => { previewBg = e.target.value; render(); });
+    $('allOnBtn').addEventListener('click', () => { pausePlayback(); images.forEach(i => i.included = true); playback.index = 0; showWarn('', $('previewWarn')); render(); });
+    $('allOffBtn').addEventListener('click', () => { pausePlayback(); images.forEach(i => i.included = false); playback.index = 0; showWarn('全てのコマをOFFにしました。グリッドの画像をクリックしてコマを選び直してください。', $('previewWarn')); render(); });
+    $('fileInput').addEventListener('change', e => { loadFiles(e.target.files); e.target.value = ''; });
+    $('applyBtn').addEventListener('click', applyGrid);
+    $('exampleBtn').addEventListener('click', () => { state.cellW = 256; state.cellH = 128; state.cols = 6; state.rows = 4; syncInputs(); applyGrid(); });
+    $('fit').addEventListener('change', applyGrid);
+    $('bg').addEventListener('change', applyGrid);
+    $('showLines').addEventListener('change', applyGrid);
+    $('zoom').addEventListener('input', () => { state.zoom = (parseInt($('zoom').value) || 80) / 100; render(); });
+    $('exportBtn').addEventListener('click', exportPNG);
+    $('clearBtn').addEventListener('click', () => { if (confirm('配置した画像を全部消しますか？')) { pausePlayback(); images = []; selectedId = null; playback.index = 0; showWarn(''); render(); } });
+    $('deleteBtn').addEventListener('click', () => {
+      if (selectedId == null) { showWarn('削除する画像を選択してください。'); return; }
+      images = images.filter(i => i.id !== selectedId); selectedId = null; showWarn(''); render();
+    });
+    document.addEventListener('keydown', e => {
+      if (mode !== 'editor') {
+        if (e.key === ' ' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT') { e.preventDefault(); if (playback.playing) pausePlayback(); else startPlayback(); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+        return;
+      }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId != null) {
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+        e.preventDefault(); images = images.filter(i => i.id !== selectedId); selectedId = null; render();
+      }
+    });
+    const gridEl = $('grid');
+    ['dragover', 'dragenter'].forEach(ev => gridEl.addEventListener(ev, e => { if (mode === 'editor') e.preventDefault(); }));
+    gridEl.addEventListener('drop', e => { if (mode !== 'editor') return; e.preventDefault(); loadFiles(e.dataTransfer.files); });
+    render();
+  </script>
+</body>
+
+</html>

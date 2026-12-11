@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#111111">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="482 Fighter">
+  <link rel="icon" href="./favicon/favicon.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./favicon/android-chrome-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./favicon/apple-touch-icon.png">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:site" content="@shihatsu_machi">
+  <meta property="og:url" content="https://iwasaku.github.io/prj482.00/482fg/">
+  <meta property="og:title" content="482 Fighter">
+  <meta property="og:description" content="482 Fighterは、2D格闘ゲームです">
+  <meta property="og:image" content="https://iwasaku.github.io/prj482.00/482fg/favicon/android-chrome-192x192.png">
+
+  <meta name="description" content="482の2D格闘ゲーム">
+  <title>482 Fighter</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: #111;
+      overflow: hidden;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/gh/phi-jp/phina.js@0.2.3/build/phina.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/hitbox.js"></script>
+  <script src="js/gamepad.js"></script>
+  <script src="js/fighter.js"></script>
+  <script src="js/cpu.js"></script>
+  <script src="js/characters.js"></script>
+  <script src="js/stages.js"></script>
+  <script src="js/select.js"></script>
+  <script src="js/scenes.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function (err) {
+          console.warn('SW register failed', err);
+        });
+      });
+    }
+  </script>
+</head>
+
+<body></body>
+
+</html>
