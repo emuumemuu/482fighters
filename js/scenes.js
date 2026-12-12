@@ -739,7 +739,7 @@ phina.define('VersusScene', {
     this.p2Bar = this._bar(SCREEN_WIDTH - 24, 40, this.hpBarWidth, p2Data.color, 1);
 
     Label({
-      text: '1P ' + p1Data.name,
+      text: (this.demo ? 'CPU ' : '1P ') + p1Data.name,
       fontSize: 14,
       fill: '#fff',
       align: 'left',
