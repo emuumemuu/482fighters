@@ -113,6 +113,7 @@ var CHARACTER_ROSTER = [
         projectileSpeed: 12,
         projectileLife: 80,
         gaugeCost: 33,
+        voice: 'hadou_midare',
       },
       light: { damage: 7, startup: 4, recovery: 8 },
       kick: { damage: 8, startup: 5 },
@@ -206,6 +207,7 @@ function collectCharacterAssets(base) {
     };
     var voiceOverride = {
       murata: { hadou: 'assets/sound/hadou_murata.mp3' },
+      midare: { hadou: 'assets/sound/hadou_midare.mp3' },
     };
     Object.keys(voiceFiles).forEach(function (kind) {
       var path = (voiceOverride[chara.id] && voiceOverride[chara.id][kind]) || voiceFiles[kind];
