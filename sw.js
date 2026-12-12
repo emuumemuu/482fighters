@@ -1,4 +1,4 @@
-const CACHE_NAME = '482fighters-v3';
+const CACHE_NAME = '482fighters-v4';
 
 const PRECACHE = [
   './',
@@ -44,6 +44,10 @@ const PRECACHE = [
   './assets/sound/draw.mp3',
   './assets/sound/fight.mp3',
   './assets/sound/hadou.mp3',
+  './assets/sound/hadou_murata.mp3',
+  './assets/sound/hadou_asumi.mp3',
+  './assets/sound/hadou_midare.mp3',
+  './assets/sound/hadou_bunbun.mp3',
   './assets/sound/hit.mp3',
   './assets/sound/hit_heavy.mp3',
   './assets/sound/jump.mp3',

@@ -61,6 +61,7 @@ var CHARACTER_ROSTER = [
         projectileSpeed: 12,
         projectileLife: 80,
         gaugeCost: 33,
+        voice: 'hadou_asumi',
       },
       kick: { boxW: 84, boxX: 72, damage: 11 },
       kick_heavy: { boxW: 92, boxX: 78, damage: 17 },
@@ -88,6 +89,7 @@ var CHARACTER_ROSTER = [
       hadou: {
         projectileSpeed: 7,
         projectileLife: 140,
+        voice: 'hadou_bunbun',
       },
     },
   },
@@ -208,6 +210,8 @@ function collectCharacterAssets(base) {
     var voiceOverride = {
       murata: { hadou: 'assets/sound/hadou_murata.mp3' },
       midare: { hadou: 'assets/sound/hadou_midare.mp3' },
+      asumi: { hadou: 'assets/sound/hadou_asumi.mp3' },
+      bunbun: { hadou: 'assets/sound/hadou_bunbun.mp3' },
     };
     Object.keys(voiceFiles).forEach(function (kind) {
       var path = (voiceOverride[chara.id] && voiceOverride[chara.id][kind]) || voiceFiles[kind];
