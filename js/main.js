@@ -62,6 +62,7 @@ phina.main(function () {
   app.on('enterframe', function () {
     if (app.keyboard.getKeyDown('f8')) SoundFx.toggleMute();
     if (app.keyboard.getKeyDown('f9')) SHOW_INPUT_HISTORY = !SHOW_INPUT_HISTORY;
+    if (app.keyboard.getKeyDown('f10')) SHOW_HITBOXES = !SHOW_HITBOXES;
   });
   app.run();
 });

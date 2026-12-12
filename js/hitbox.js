@@ -59,20 +59,32 @@ phina.define('HadouShot', {
     var oy = (owner.hadouOrigin && owner.hadouOrigin[1] != null) ? owner.hadouOrigin[1] : 0.5;
     this.origin.set(ox, oy);
     this.scaleX = this.facing >= 0 ? 1 : -1;
-    this.hitW = 36;
-    this.hitH = 32;
+    this.hitW = (move.hitW != null) ? move.hitW : 36;
+    this.hitH = (move.hitH != null) ? move.hitH : 32;
+    this.hitOffX = (move.hitOffX != null) ? move.hitOffX : 0;
+    this.hitOffY = (move.hitOffY != null) ? move.hitOffY : 0;
     this.anim = FrameAnimation(owner.hadouSs || 'hadou_ss').attachTo(this);
     this.anim.gotoAndPlay('fly');
+    this.debugBox = RectangleShape({
+      width: this.hitW,
+      height: this.hitH,
+      fill: 'rgba(255, 80, 80, 0.25)',
+      stroke: 'rgba(255, 120, 120, 0.9)',
+      strokeWidth: 1,
+    });
+    this.debugBox.visible = false;
   },
 
   getRect: function() {
     var hw = this.hitW / 2;
     var hh = this.hitH / 2;
+    var cx = this.x + this.facing * this.hitOffX;
+    var cy = this.y + this.hitOffY;
     return {
-      left: this.x - hw,
-      right: this.x + hw,
-      top: this.y - hh,
-      bottom: this.y + hh,
+      left: cx - hw,
+      right: cx + hw,
+      top: cy - hh,
+      bottom: cy + hh,
     };
   },
 
@@ -80,6 +92,16 @@ phina.define('HadouShot', {
     this.x += this.vx;
     this.life -= 1;
     if (this.rehitTimer > 0) this.rehitTimer -= 1;
+    var show = typeof SHOW_HITBOXES !== 'undefined' && SHOW_HITBOXES;
+    if (this.debugBox) {
+      if (show && !this.debugBox.parent && this.parent) this.debugBox.addChildTo(this.parent);
+      this.debugBox.visible = show;
+      if (show) {
+        this.debugBox.width = this.hitW;
+        this.debugBox.height = this.hitH;
+        this.debugBox.setPosition(this.x + this.facing * this.hitOffX, this.y + this.hitOffY);
+      }
+    }
     var pulse = 1 + Math.sin(this.life * 0.35) * 0.06;
     this.scaleY = pulse;
     this.scaleX = (this.facing >= 0 ? 1 : -1) * pulse;

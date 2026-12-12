@@ -60,13 +60,17 @@ var CHARACTER_ROSTER = [
         damage: 1,
         projectileSpeed: 0,
         projectileLife: 180,
-        gaugeCost: 33,
+        gaugeCost: 0,
         voice: 'hadou_asumi',
         persistent: true,
         rehitInterval: 20,
         ownerLock: true,
         spawnX: 150,
         spawnY: -60,
+        hitW: 60,  // 幅（デフォルト 36）
+        hitH: 60,  // 高さ（デフォルト 32）
+        hitOffX: -36,  // 進行方向へのずれ（正で前）
+        hitOffY: 10,  // 上下（正で下）
       },
       kick: { boxW: 84, boxX: 72, damage: 11 },
       kick_heavy: { boxW: 92, boxX: 78, damage: 17 },

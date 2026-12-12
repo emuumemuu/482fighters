@@ -724,6 +724,7 @@ phina.define('Fighter', {
   },
 
   update: function (app) {
+    if (typeof SHOW_HITBOXES !== 'undefined') this.debugHitboxes = !!SHOW_HITBOXES;
     if (this.shotLock && !this.shotLock.parent) this.shotLock = null;
     if (this.shotLock) this.vx = 0;
     if (this.invuln > 0) this.invuln -= 1;
