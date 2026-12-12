@@ -52,24 +52,25 @@ var CHARACTER_ROSTER = [
     hadou: 'hadou_asumi',
     hadouPath: 'assets/image/hadou_asumi.png',
     hadouSs: 'hadou_asumi_ss',
-    hadouOrigin: [0.68, 0.5],
+    hadouOrigin: [0.5, 0.5],
     stage: 'noon',
     stats: { speed: 4.0, jump: -14.2, hp: 96 },
     moves: {
       hadou: {
-        damage: 1,
+        damage: 7,
         projectileSpeed: 0,
         projectileLife: 180,
-        gaugeCost: 0,
+        gaugeCost: 33,
         voice: 'hadou_asumi',
         persistent: true,
-        rehitInterval: 20,
+        rehitInterval: 10,
         ownerLock: true,
-        spawnX: 150,
+        noFlip: true,
+        spawnX: 80,
         spawnY: -60,
-        hitW: 60,  // 幅（デフォルト 36）
-        hitH: 60,  // 高さ（デフォルト 32）
-        hitOffX: -36,  // 進行方向へのずれ（正で前）
+        hitW: 70,  // 幅（デフォルト 36）
+        hitH: 70,  // 高さ（デフォルト 32）
+        hitOffX: 0,  // 進行方向へのずれ（正で前）
         hitOffY: 10,  // 上下（正で下）
       },
       kick: { boxW: 84, boxX: 72, damage: 11 },
@@ -91,14 +92,26 @@ var CHARACTER_ROSTER = [
     hadou: 'hadou_bunbun',
     hadouPath: 'assets/image/hadou_bunbun.png',
     hadouSs: 'hadou_bunbun_ss',
-    hadouOrigin: [0.68, 0.5],
+    hadouOrigin: [0.5, 0.5],
     stage: 'sunset',
     stats: { speed: 4.4, jump: -17.0, hp: 92 },
     moves: {
       hadou: {
-        projectileSpeed: 7,
-        projectileLife: 140,
+        damage: 7,
+        projectileSpeed: 0,
+        projectileLife: 60,
+        gaugeCost: 33,
         voice: 'hadou_bunbun',
+        persistent: true,
+        rehitInterval: 10,
+        ownerLock: true,
+        noFlip: true,
+        spawnX: 80,
+        spawnY: -50,
+        hitW: 90,  // 幅（デフォルト 36）
+        hitH: 90,  // 高さ（デフォルト 32）
+        hitOffX: 0,  // 進行方向へのずれ（正で前）
+        hitOffY: 0,  // 上下（正で下）
       },
     },
   },

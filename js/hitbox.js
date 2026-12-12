@@ -58,7 +58,8 @@ phina.define('HadouShot', {
     var ox = (owner.hadouOrigin && owner.hadouOrigin[0] != null) ? owner.hadouOrigin[0] : 0.68;
     var oy = (owner.hadouOrigin && owner.hadouOrigin[1] != null) ? owner.hadouOrigin[1] : 0.5;
     this.origin.set(ox, oy);
-    this.scaleX = this.facing >= 0 ? 1 : -1;
+    this.noFlip = !!move.noFlip;
+    this.scaleX = this.noFlip ? 1 : (this.facing >= 0 ? 1 : -1);
     this.hitW = (move.hitW != null) ? move.hitW : 36;
     this.hitH = (move.hitH != null) ? move.hitH : 32;
     this.hitOffX = (move.hitOffX != null) ? move.hitOffX : 0;
@@ -104,7 +105,7 @@ phina.define('HadouShot', {
     }
     var pulse = 1 + Math.sin(this.life * 0.35) * 0.06;
     this.scaleY = pulse;
-    this.scaleX = (this.facing >= 0 ? 1 : -1) * pulse;
+    this.scaleX = (this.noFlip ? 1 : (this.facing >= 0 ? 1 : -1)) * pulse;
     if (this.life <= 0 || this.x < -40 || this.x > SCREEN_WIDTH + 40) this.remove();
   },
 });
