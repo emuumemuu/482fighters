@@ -48,9 +48,12 @@ phina.define('HadouShot', {
     this.owner = owner;
     this.move = move;
     this.facing = owner.facing;
-    this.vx = owner.facing * (move.projectileSpeed || 7);
+    this.vx = owner.facing * (move.projectileSpeed != null ? move.projectileSpeed : 7);
     this.life = move.projectileLife || 80;
     this.hasHit = false;
+    this.persistent = !!move.persistent;
+    this.rehitInterval = move.rehitInterval || 0;
+    this.rehitTimer = 0;
     // 原点はキャラごとに指定（デフォルト 0.68, 0.5）
     var ox = (owner.hadouOrigin && owner.hadouOrigin[0] != null) ? owner.hadouOrigin[0] : 0.68;
     var oy = (owner.hadouOrigin && owner.hadouOrigin[1] != null) ? owner.hadouOrigin[1] : 0.5;
@@ -76,6 +79,7 @@ phina.define('HadouShot', {
   update: function() {
     this.x += this.vx;
     this.life -= 1;
+    if (this.rehitTimer > 0) this.rehitTimer -= 1;
     var pulse = 1 + Math.sin(this.life * 0.35) * 0.06;
     this.scaleY = pulse;
     this.scaleX = (this.facing >= 0 ? 1 : -1) * pulse;

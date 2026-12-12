@@ -57,11 +57,14 @@ var CHARACTER_ROSTER = [
     stats: { speed: 4.0, jump: -14.2, hp: 96 },
     moves: {
       hadou: {
-        damage: 7,
-        projectileSpeed: 12,
-        projectileLife: 80,
+        damage: 1,
+        projectileSpeed: 0,
+        projectileLife: 180,
         gaugeCost: 33,
         voice: 'hadou_asumi',
+        persistent: true,
+        rehitInterval: 20,
+        ownerLock: true,
       },
       kick: { boxW: 84, boxX: 72, damage: 11 },
       kick_heavy: { boxW: 92, boxX: 78, damage: 17 },

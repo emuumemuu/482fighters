@@ -1105,6 +1105,7 @@ phina.define('VersusScene', {
     var shot = HadouShot(fighter, fighter.queuedShot).addChildTo(this);
     shot.setPosition(fighter.x + fighter.facing * 50, fighter.y - 72);
     this.shots.push(shot);
+    if (fighter.queuedShot.ownerLock) fighter.shotLock = shot;
     fighter.queuedShot = null;
   },
 
@@ -1131,15 +1132,19 @@ phina.define('VersusScene', {
     this.shots = list.filter(function (shot) {
       if (!shot.parent || shot.hasHit) return false;
       var defender = shot.owner === self.p1 ? self.p2 : self.p1;
-      if (defender.alive && aabbOverlap(shot.getRect(), defender.hurtbox.getRect())) {
+      if (defender.alive && shot.rehitTimer <= 0 && aabbOverlap(shot.getRect(), defender.hurtbox.getRect())) {
         var result = defender.takeHit(shot.move, shot.facing);
         if (result) {
-          shot.hasHit = true;
-          shot.remove();
           SoundFx.impact(result, shot.move);
           self._applyGauge(shot.owner, defender, result);
           self.hitstop = result === 'block' ? 2 : 4;
-          return false;
+          if (shot.persistent) {
+            shot.rehitTimer = shot.rehitInterval || 20;
+          } else {
+            shot.hasHit = true;
+            shot.remove();
+            return false;
+          }
         }
       }
       return true;

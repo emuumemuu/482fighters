@@ -185,6 +185,7 @@ phina.define('Fighter', {
     this.gaugeDeny = 0;
     this.inputLog = [];
     this.queuedShot = null;
+    this.shotLock = null;
     this.inputClock = 0;
     this.lastFwdTap = -999;
     this.lastBackTap = -999;
@@ -360,6 +361,7 @@ phina.define('Fighter', {
   },
 
   canAct: function () {
+    if (this.shotLock && this.shotLock.parent) return false;
     return this.alive && (
       this.state === 'idle' ||
       this.state === 'walk' ||
@@ -722,6 +724,8 @@ phina.define('Fighter', {
   },
 
   update: function (app) {
+    if (this.shotLock && !this.shotLock.parent) this.shotLock = null;
+    if (this.shotLock) this.vx = 0;
     if (this.invuln > 0) this.invuln -= 1;
     this.stateTime += 1;
     // スタンゲージ減衰（ピヨり中・ヒット中は減衰しない）
@@ -808,10 +812,14 @@ phina.define('Fighter', {
       if (this.move.travel) this.vx = this.facing * this.move.travel;
       if (this.move.projectile && t === this.move.projectileDelay) this.queuedShot = this.move;
       if (t >= total) {
-        this.move = null;
-        this.attackBox.active = false;
-        this.state = (this.holdingDown && this.onGround) ? 'crouch' : 'idle';
-        this.crouching = this.state === 'crouch';
+        if (this.shotLock && this.shotLock.parent) {
+          this.vx = 0;
+        } else {
+          this.move = null;
+          this.attackBox.active = false;
+          this.state = (this.holdingDown && this.onGround) ? 'crouch' : 'idle';
+          this.crouching = this.state === 'crouch';
+        }
       }
     } else if (this.state === 'hit') {
       if (this.stateTime >= this.hitstun) {
