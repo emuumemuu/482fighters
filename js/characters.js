@@ -65,6 +65,8 @@ var CHARACTER_ROSTER = [
         persistent: true,
         rehitInterval: 20,
         ownerLock: true,
+        spawnX: 150,
+        spawnY: -60,
       },
       kick: { boxW: 84, boxX: 72, damage: 11 },
       kick_heavy: { boxW: 92, boxX: 78, damage: 17 },

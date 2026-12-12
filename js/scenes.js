@@ -1103,7 +1103,10 @@ phina.define('VersusScene', {
   _spawnShot: function (fighter) {
     if (!fighter.queuedShot) return;
     var shot = HadouShot(fighter, fighter.queuedShot).addChildTo(this);
-    shot.setPosition(fighter.x + fighter.facing * 50, fighter.y - 72);
+    var m = fighter.queuedShot;
+    var ox = (m.spawnX != null) ? m.spawnX : 50;
+    var oy = (m.spawnY != null) ? m.spawnY : -72;
+    shot.setPosition(fighter.x + fighter.facing * ox, fighter.y + oy);
     this.shots.push(shot);
     if (fighter.queuedShot.ownerLock) fighter.shotLock = shot;
     fighter.queuedShot = null;
