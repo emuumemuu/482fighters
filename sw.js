@@ -1,4 +1,4 @@
-const CACHE_NAME = '482fighters-v8';
+const CACHE_NAME = '482fighters-v9';
 
 const PRECACHE = [
   './',
@@ -59,7 +59,19 @@ const PRECACHE = [
   './assets/sound/round2.mp3',
   './assets/sound/round3.mp3',
   './assets/sound/shoryu.mp3',
+  './assets/sound/shoryu_murata.mp3',
+  './assets/sound/shoryu_asumi.mp3',
+  './assets/sound/shoryu_midare.mp3',
+  './assets/sound/shoryu_bunbun.mp3',
   './assets/sound/tatsu.mp3',
+  './assets/sound/tatsu_murata.mp3',
+  './assets/sound/tatsu_asumi.mp3',
+  './assets/sound/tatsu_midare.mp3',
+  './assets/sound/tatsu_bunbun.mp3',
+  './assets/sound/shungoku_murata.mp3',
+  './assets/sound/shungoku_asumi.mp3',
+  './assets/sound/shungoku_midare.mp3',
+  './assets/sound/shungoku_bunbun.mp3',
   './assets/sound/tech.mp3',
   './assets/sound/throw.mp3',
   './assets/sound/timeover.mp3',

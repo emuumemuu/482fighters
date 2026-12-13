@@ -230,10 +230,30 @@ function collectCharacterAssets(base) {
       shungoku: 'assets/sound/whoosh_heavy.mp3',
     };
     var voiceOverride = {
-      murata: { hadou: 'assets/sound/hadou_murata.mp3' },
-      midare: { hadou: 'assets/sound/hadou_midare.mp3' },
-      asumi: { hadou: 'assets/sound/hadou_asumi.mp3' },
-      bunbun: { hadou: 'assets/sound/hadou_bunbun.mp3' },
+      murata: {
+        hadou: 'assets/sound/hadou_murata.mp3',
+        shoryu: 'assets/sound/shoryu_murata.mp3',
+        tatsu: 'assets/sound/tatsu_murata.mp3',
+        shungoku: 'assets/sound/shungoku_murata.mp3',
+      },
+      midare: {
+        hadou: 'assets/sound/hadou_midare.mp3',
+        shoryu: 'assets/sound/shoryu_midare.mp3',
+        tatsu: 'assets/sound/tatsu_midare.mp3',
+        shungoku: 'assets/sound/shungoku_midare.mp3',
+      },
+      asumi: {
+        hadou: 'assets/sound/hadou_asumi.mp3',
+        shoryu: 'assets/sound/shoryu_asumi.mp3',
+        tatsu: 'assets/sound/tatsu_asumi.mp3',
+        shungoku: 'assets/sound/shungoku_asumi.mp3',
+      },
+      bunbun: {
+        hadou: 'assets/sound/hadou_bunbun.mp3',
+        shoryu: 'assets/sound/shoryu_bunbun.mp3',
+        tatsu: 'assets/sound/tatsu_bunbun.mp3',
+        shungoku: 'assets/sound/shungoku_bunbun.mp3',
+      },
     };
     Object.keys(voiceFiles).forEach(function (kind) {
       var path = (voiceOverride[chara.id] && voiceOverride[chara.id][kind]) || voiceFiles[kind];
