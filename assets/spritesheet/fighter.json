@@ -176,21 +176,32 @@
     "attack_shoryu": {
       "frames": [
         16,
-        35,
-        17,
-        19
+        17
       ],
-      "next": "idle",
+      "next": "attack_shoryu_2",
+      "frequency": 4
+    },
+    "attack_shoryu_2": {
+      "frames": [
+        37
+      ],
+      "next": "attack_shoryu_2",
       "frequency": 4
     },
     "attack_tatsu": {
       "frames": [
         28,
         29,
-        30,
-        31
+        30
       ],
-      "next": "idle",
+      "next": "attack_tatsu_2",
+      "frequency": 3
+    },
+    "attack_tatsu_2": {
+      "frames": [
+        30
+      ],
+      "next": "attack_tatsu_2",
       "frequency": 3
     },
     "attack_throw": {

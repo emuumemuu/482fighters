@@ -1,4 +1,4 @@
-const CACHE_NAME = '482fighters-v9';
+const CACHE_NAME = '482fighters-v10';
 
 const PRECACHE = [
   './',
@@ -6,6 +6,7 @@ const PRECACHE = [
   './hitbox-editor.html',
   './spritesheet-editor.html',
   './manifest.webmanifest',
+  'https://cdn.jsdelivr.net/gh/phi-jp/phina.js@0.2.3/build/phina.js',
   './js/sound.js',
   './js/hitbox.js',
   './js/gamepad.js',

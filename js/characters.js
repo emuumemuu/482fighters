@@ -27,7 +27,7 @@ var CHARACTER_ROSTER = [
     moves: {
       hadou: {
         anim: 'attack_hadou',
-        damage: 14, startup: 14, active: 1, recovery: 22,
+        damage: 20, startup: 14, active: 1, recovery: 22,
         knockback: 4.5, hitstun: 18,
         boxW: 40, boxH: 28, boxX: 50, boxY: -70,
         projectile: true,

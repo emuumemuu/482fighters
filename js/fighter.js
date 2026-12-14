@@ -62,7 +62,7 @@ var MOVES = {
   },
   hadou: {
     anim: 'attack_hadou',
-    damage: 14, startup: 14, active: 1, recovery: 22,
+    damage: 20, startup: 14, active: 1, recovery: 22,
     knockback: 4.5, hitstun: 18,
     boxW: 40, boxH: 28, boxX: 50, boxY: -70,
     projectile: true,
@@ -73,25 +73,32 @@ var MOVES = {
   },
   shoryu: {
     anim: 'attack_shoryu',
-    damage: 18, startup: 4, active: 14, recovery: 24,
+    damage: 10, startup: 4, active: 14, recovery: 24,
     knockback: 3.0, hitstun: 22,
-    boxW: 48, boxH: 70, boxX: 36, boxY: -90,
+    boxW: 40, boxH: 70, boxX: 36, boxY: -40,
     launch: -12.5,
     forward: 3.5,
     invulnFrames: 8,
+    multiHit: true,
+    hitInterval: 10,
     gaugeCost: 0,
   },
   tatsu: {
     anim: 'attack_tatsu',
-    damage: 13, startup: 7, active: 16, recovery: 18,
+    damage: 5, startup: 7, active: 26, recovery: 8,
     knockback: 5.0, hitstun: 16,
-    boxW: 70, boxH: 30, boxX: 48, boxY: -40,
+    boxW: 50, boxH: 30, boxX: 48, boxY: -30,
     travel: 5.5,
+    float: true,
+    floatLift: -5,
+    floatRise: 10,
+    multiHit: true,
+    hitInterval: 10,
     gaugeCost: 33,
   },
   throw_ippon: {
     anim: 'attack_throw',
-    damage: 18, startup: 5, active: 4, recovery: 24,
+    damage: 10, startup: 5, active: 4, recovery: 24,
     knockback: 8.5, hitstun: 28,
     boxW: 42, boxH: 86, boxX: 40, boxY: -8,
     throw: true,
@@ -99,7 +106,7 @@ var MOVES = {
   },
   throw_tomoe: {
     anim: 'attack_throw',
-    damage: 18, startup: 5, active: 4, recovery: 24,
+    damage: 10, startup: 5, active: 4, recovery: 24,
     knockback: 8.5, hitstun: 28,
     boxW: 42, boxH: 86, boxX: 40, boxY: -8,
     throw: true,
@@ -508,6 +515,7 @@ phina.define('Fighter', {
     this.stateTime = 0;
     this.move = data;
     this.hasHit = false;
+    this.rehitWait = 0;
     this.vx = 0;
     this.queuedShot = null;
     this.playAnim(data.anim || 'attack_heavy');
@@ -803,12 +811,26 @@ phina.define('Fighter', {
       var start = this.move.startup;
       var activeEnd = start + this.move.active;
       var total = activeEnd + this.move.recovery;
+      if (this.move.multiHit && this.hasHit) {
+        this.rehitWait = (this.rehitWait || 0) + 1;
+        if (this.rehitWait >= (this.move.hitInterval || 8)) {
+          this.hasHit = false;
+          this.rehitWait = 0;
+        }
+      }
       this.attackBox.active = !this.move.projectile && (t >= start && t < activeEnd && !this.hasHit);
       if (this.move.invulnFrames && t < this.move.invulnFrames) this.invuln = 2;
       if (this.move.launch && t === this.move.startup) {
         this.vy = this.move.launch;
         this.onGround = false;
         this.x += this.facing * (this.move.forward || 0);
+      }
+      if (this.move.float && t === 0) {
+        this.vy = this.move.floatLift != null ? this.move.floatLift : -4;
+        this.onGround = false;
+      }
+      if (this.move.float && this.move.floatRise != null && t >= this.move.floatRise) {
+        this.vy = 0;
       }
       if (this.move.travel) this.vx = this.facing * this.move.travel;
       if (this.move.projectile && t === this.move.projectileDelay) this.queuedShot = this.move;
@@ -818,7 +840,8 @@ phina.define('Fighter', {
         } else {
           this.move = null;
           this.attackBox.active = false;
-          this.state = (this.holdingDown && this.onGround) ? 'crouch' : 'idle';
+          if (!this.onGround) this.state = 'jump';
+          else this.state = (this.holdingDown && this.onGround) ? 'crouch' : 'idle';
           this.crouching = this.state === 'crouch';
         }
       }
@@ -909,7 +932,8 @@ phina.define('Fighter', {
       }
     }
 
-    this.vy += GRAVITY;
+    var floating = this.state === 'attack' && this.move && this.move.float;
+    if (!floating) this.vy += GRAVITY;
     this.x += this.vx;
     this.y += this.vy;
 
