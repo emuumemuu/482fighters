@@ -159,7 +159,7 @@ var CHARACTER_ROSTER = [
     hadouSs: 'hadou_yasui_ss',
     hadouOrigin: [0.68, 0.5],
     stage: 'dojo',
-    sealed: true,
+    sealed: false,
     stats: { speed: 3.2, jump: -13.0, hp: 125 },
     moves: {
       hadou: {
