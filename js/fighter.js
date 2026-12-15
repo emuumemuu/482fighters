@@ -934,6 +934,10 @@ phina.define('Fighter', {
 
     var floating = this.state === 'attack' && this.move && this.move.float;
     if (!floating) this.vy += GRAVITY;
+    if (this.state === 'dead') {
+      this.vx *= 0.86;
+      if (Math.abs(this.vx) < 0.4) this.vx = 0;
+    }
     this.x += this.vx;
     this.y += this.vy;
 
