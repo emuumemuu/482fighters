@@ -165,6 +165,7 @@ var CHARACTER_ROSTER = [
       hadou: {
         projectileSpeed: 7,
         projectileLife: 140,
+        voice: 'hadou_yasui',
       },
       heavy: { damage: 18, startup: 12, knockback: 8.0 },
       low_kick: { damage: 10, knockback: 4.2 },
@@ -253,6 +254,12 @@ function collectCharacterAssets(base) {
         shoryu: 'assets/sound/shoryu_bunbun.mp3',
         tatsu: 'assets/sound/tatsu_bunbun.mp3',
         shungoku: 'assets/sound/shungoku_bunbun.mp3',
+      },
+      yasui: {
+        hadou: 'assets/sound/hadou_yasui.mp3',
+        shoryu: 'assets/sound/shoryu_yasui.mp3',
+        tatsu: 'assets/sound/tatsu_yasui.mp3',
+        shungoku: 'assets/sound/shungoku_yasui.mp3',
       },
     };
     Object.keys(voiceFiles).forEach(function (kind) {

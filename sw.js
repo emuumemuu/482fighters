@@ -1,4 +1,4 @@
-const CACHE_NAME = '482fighters-v11';
+const CACHE_NAME = '482fighters-v12';
 
 const PRECACHE = [
   './',
@@ -49,6 +49,7 @@ const PRECACHE = [
   './assets/sound/hadou_asumi.mp3',
   './assets/sound/hadou_midare.mp3',
   './assets/sound/hadou_bunbun.mp3',
+  './assets/sound/hadou_yasui.mp3',
   './assets/sound/hit.mp3',
   './assets/sound/hit_heavy.mp3',
   './assets/sound/jump.mp3',
@@ -64,15 +65,18 @@ const PRECACHE = [
   './assets/sound/shoryu_asumi.mp3',
   './assets/sound/shoryu_midare.mp3',
   './assets/sound/shoryu_bunbun.mp3',
+  './assets/sound/shoryu_yasui.mp3',
   './assets/sound/tatsu.mp3',
   './assets/sound/tatsu_murata.mp3',
   './assets/sound/tatsu_asumi.mp3',
   './assets/sound/tatsu_midare.mp3',
   './assets/sound/tatsu_bunbun.mp3',
+  './assets/sound/tatsu_yasui.mp3',
   './assets/sound/shungoku_murata.mp3',
   './assets/sound/shungoku_asumi.mp3',
   './assets/sound/shungoku_midare.mp3',
   './assets/sound/shungoku_bunbun.mp3',
+  './assets/sound/shungoku_yasui.mp3',
   './assets/sound/tech.mp3',
   './assets/sound/throw.mp3',
   './assets/sound/timeover.mp3',
