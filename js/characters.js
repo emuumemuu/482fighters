@@ -73,10 +73,10 @@ var CHARACTER_ROSTER = [
         hitOffX: 0,  // 進行方向へのずれ（正で前）
         hitOffY: 10,  // 上下（正で下）
       },
-      kick: { boxW: 84, boxX: 72, damage: 11 },
-      kick_heavy: { boxW: 92, boxX: 78, damage: 17 },
-      low_kick: { boxW: 88, boxX: 72, damage: 10 },
-      low_kick_heavy: { boxW: 98, boxX: 80, damage: 16 },
+      kick: { boxW: 84, boxX: 45, damage: 11 },
+      kick_heavy: { boxW: 92, boxX: 45, damage: 17 },
+      low_kick: { boxW: 88, boxX: 30, damage: 10 },
+      low_kick_heavy: { boxW: 98, boxX: 30, damage: 16 },
     },
   },
   {

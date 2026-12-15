@@ -12,52 +12,52 @@ var MOVES = {
     anim: 'attack_light',
     damage: 8, startup: 5, active: 4, recovery: 10,
     knockback: 3.2, hitstun: 14,
-    boxW: 52, boxH: 28, boxX: 58, boxY: -70,
+    boxW: 50, boxH: 20, boxX: 48, boxY: -55,
   },
   heavy: {
     anim: 'attack_heavy',
     damage: 16, startup: 10, active: 5, recovery: 18,
     knockback: 6.5, hitstun: 22,
-    boxW: 64, boxH: 36, boxX: 66, boxY: -76,
+    boxW: 64, boxH: 20, boxX: 50, boxY: -55,
   },
   kick: {
     anim: 'attack_kick',
     damage: 9, startup: 6, active: 4, recovery: 12,
     knockback: 4.0, hitstun: 14,
-    boxW: 64, boxH: 26, boxX: 58, boxY: -42,
+    boxW: 35, boxH: 20, boxX: 45, boxY: -30,
   },
   kick_heavy: {
     anim: 'attack_kick_heavy',
     damage: 16, startup: 11, active: 5, recovery: 18,
     knockback: 6.8, hitstun: 22,
-    boxW: 78, boxH: 32, boxX: 70, boxY: -40,
+    boxW: 60, boxH: 32, boxX: 45, boxY: -40,
   },
   low_light: {
     anim: 'attack_low_light',
     damage: 7, startup: 5, active: 4, recovery: 11,
     knockback: 2.6, hitstun: 12,
-    boxW: 56, boxH: 22, boxX: 50, boxY: -22,
+    boxW: 56, boxH: 22, boxX: 25, boxY: -10,
     low: true,
   },
   low_heavy: {
     anim: 'attack_low_heavy',
     damage: 14, startup: 10, active: 5, recovery: 17,
     knockback: 5.8, hitstun: 19,
-    boxW: 72, boxH: 24, boxX: 62, boxY: -22,
+    boxW: 72, boxH: 24, boxX: 25, boxY: -10,
     low: true,
   },
   low_kick: {
     anim: 'attack_low_kick',
     damage: 8, startup: 6, active: 4, recovery: 12,
     knockback: 3.6, hitstun: 13,
-    boxW: 66, boxH: 22, boxX: 56, boxY: -18,
+    boxW: 66, boxH: 22, boxX: 30, boxY: 0,
     low: true,
   },
   low_kick_heavy: {
     anim: 'attack_low_kick_heavy',
     damage: 15, startup: 11, active: 5, recovery: 18,
     knockback: 6.6, hitstun: 20,
-    boxW: 86, boxH: 26, boxX: 72, boxY: -18,
+    boxW: 86, boxH: 22, boxX: 30, boxY: 0,
     low: true,
   },
   hadou: {
@@ -731,7 +731,7 @@ phina.define('Fighter', {
     this.playAnim(name);
   },
 
-  update: function (app) {
+  _preUpdate: function () {
     if (typeof SHOW_HITBOXES !== 'undefined') this.debugHitboxes = !!SHOW_HITBOXES;
     if (this.shotLock && !this.shotLock.parent) this.shotLock = null;
     if (this.shotLock) this.vx = 0;
@@ -741,7 +741,9 @@ phina.define('Fighter', {
     if (this.state !== 'hit' && this.state !== 'blockstun' && this.state !== 'dizzy' && this.state !== 'thrown') {
       this.stun = Math.max(0, this.stun - 0.18);
     }
+  },
 
+  _gatherInput: function (app) {
     var kb = app.keyboard;
     if (this.cpu && this.cpuBrain) this.cpuBrain.think(this.opponent, this.shots);
     var left = this.cpu ? !!this.cpuLeft : (this._pressed(kb, this.keys.left) || GamepadHub.held(this.padIndex, 'left'));
@@ -751,25 +753,6 @@ phina.define('Fighter', {
     var up = this.cpu ? !!this.cpuUp : (this._justPressed(kb, this.keys.up) || GamepadHub.down(this.padIndex, 'up'));
     var fwdNow = (this.facing > 0 && right && !left) || (this.facing < 0 && left && !right);
     var backNow = (this.facing > 0 && left && !right) || (this.facing < 0 && right && !left);
-
-    this._pushCommand(this._dirCode(left, right, down, upHeld));
-    this.inputLeft = left;
-    this.inputRight = right;
-    this.holdingDown = !!(down && this.onGround);
-    this.holdingBack = !!(this.onGround && ((this.facing > 0 && left && !right) || (this.facing < 0 && right && !left)));
-    this.inputClock += 1;
-    if (this.onGround && !this.holdingDown && this.alive && this.state !== 'hit' && this.state !== 'dead' && this.state !== 'win' && this.state !== 'blockstun' && this.state !== 'attack' && this.state !== 'dizzy') {
-      if (fwdNow && !this.prevFwd) {
-        if (this.inputClock - this.lastFwdTap <= DASH_WINDOW) this.startDash(this.facing);
-        this.lastFwdTap = this.inputClock;
-      }
-      if (backNow && !this.prevBack) {
-        if (this.inputClock - this.lastBackTap <= DASH_WINDOW) this.startDash(-this.facing);
-        this.lastBackTap = this.inputClock;
-      }
-    }
-    this.prevFwd = fwdNow;
-    this.prevBack = backNow;
 
     var light = this.cpu ? !!this.cpuLight : (this._pressed(kb, this.keys.light) || GamepadHub.held(this.padIndex, 'light'));
     var heavy = this.cpu ? !!this.cpuHeavy : (this._pressed(kb, this.keys.heavy) || GamepadHub.held(this.padIndex, 'heavy'));
@@ -781,71 +764,108 @@ phina.define('Fighter', {
     var kickDown = this.cpu ? !!this.cpuKick : (this._justPressed(kb, this.keys.kick) || GamepadHub.down(this.padIndex, 'kick'));
     var kickHeavyDown = this.cpu ? !!this.cpuKickHeavy : (this._justPressed(kb, this.keys.kickHeavy) || GamepadHub.down(this.padIndex, 'kickHeavy'));
     var specialDown = this.cpu ? !!this.cpuSpecial : (this._justPressed(kb, this.keys.special) || GamepadHub.down(this.padIndex, 'special'));
-    this._recordInput(left, right, down, upHeld, light, heavy, kick, kickHeavy, special);
-    var lightHeld = this.cpu ? !!this.cpuLightHeld : (this._pressed(kb, this.keys.light) || GamepadHub.held(this.padIndex, 'light'));
-    var heavyHeld = this.cpu ? !!this.cpuHeavyHeld : (this._pressed(kb, this.keys.heavy) || GamepadHub.held(this.padIndex, 'heavy'));
 
-    var throwIpponInput = fwdNow && ((lightDown && heavy) || (heavyDown && light));
-    var throwTomoeInput = backNow && ((lightDown && heavy) || (heavyDown && light));
+    this._recordInput(left, right, down, upHeld, light, heavy, kick, kickHeavy, special);
+
+    return {
+      left: left, right: right, down: down, up: up, upHeld: upHeld,
+      fwdNow: fwdNow, backNow: backNow,
+      light: light, heavy: heavy, kick: kick, kickHeavy: kickHeavy, special: special,
+      lightDown: lightDown, heavyDown: heavyDown, kickDown: kickDown, kickHeavyDown: kickHeavyDown, specialDown: specialDown,
+    };
+  },
+
+  _updateCommandAndDash: function (inp) {
+    this._pushCommand(this._dirCode(inp.left, inp.right, inp.down, inp.upHeld));
+    this.inputLeft = inp.left;
+    this.inputRight = inp.right;
+    this.holdingDown = !!(inp.down && this.onGround);
+    this.holdingBack = !!(this.onGround && ((this.facing > 0 && inp.left && !inp.right) || (this.facing < 0 && inp.right && !inp.left)));
+    this.inputClock += 1;
+    if (this.onGround && !this.holdingDown && this.alive && this.state !== 'hit' && this.state !== 'dead' && this.state !== 'win' && this.state !== 'blockstun' && this.state !== 'attack' && this.state !== 'dizzy') {
+      if (inp.fwdNow && !this.prevFwd) {
+        if (this.inputClock - this.lastFwdTap <= DASH_WINDOW) this.startDash(this.facing);
+        this.lastFwdTap = this.inputClock;
+      }
+      if (inp.backNow && !this.prevBack) {
+        if (this.inputClock - this.lastBackTap <= DASH_WINDOW) this.startDash(-this.facing);
+        this.lastBackTap = this.inputClock;
+      }
+    }
+    this.prevFwd = inp.fwdNow;
+    this.prevBack = inp.backNow;
+  },
+
+  _tryActions: function (inp) {
+    var throwIpponInput = inp.fwdNow && ((inp.lightDown && inp.heavy) || (inp.heavyDown && inp.light));
+    var throwTomoeInput = inp.backNow && ((inp.lightDown && inp.heavy) || (inp.heavyDown && inp.light));
 
     if (this.alive && this.state !== 'hit' && this.state !== 'dead' && this.state !== 'win' && this.state !== 'blockstun' && this.state !== 'super_cinematic' && this.state !== 'super_victim' && this.state !== 'dizzy') {
       if (throwIpponInput) {
         this.startMove('throw_ippon');
       } else if (throwTomoeInput) {
         this.startMove('throw_tomoe');
-      } else if (specialDown) {
-        this.trySpecial(upHeld, fwdNow, backNow, down);
-      } else if (lightDown) {
+      } else if (inp.specialDown) {
+        this.trySpecial(inp.upHeld, inp.fwdNow, inp.backNow, inp.down);
+      } else if (inp.lightDown) {
         this.startMove('light');
-      } else if (heavyDown) {
+      } else if (inp.heavyDown) {
         this.startMove('heavy');
-      } else if (kickDown) {
+      } else if (inp.kickDown) {
         this.startMove('kick');
-      } else if (kickHeavyDown) {
+      } else if (inp.kickHeavyDown) {
         this.startMove('kick_heavy');
       }
     }
+  },
 
-    if (this.state === 'attack' && this.move) {
-      var t = this.stateTime;
-      var start = this.move.startup;
-      var activeEnd = start + this.move.active;
-      var total = activeEnd + this.move.recovery;
-      if (this.move.multiHit && this.hasHit) {
-        this.rehitWait = (this.rehitWait || 0) + 1;
-        if (this.rehitWait >= (this.move.hitInterval || 8)) {
-          this.hasHit = false;
-          this.rehitWait = 0;
-        }
+  _updateAttack: function () {
+    if (!(this.state === 'attack' && this.move)) return false;
+    var t = this.stateTime;
+    var start = this.move.startup;
+    var activeEnd = start + this.move.active;
+    var total = activeEnd + this.move.recovery;
+    if (this.move.multiHit && this.hasHit) {
+      this.rehitWait = (this.rehitWait || 0) + 1;
+      if (this.rehitWait >= (this.move.hitInterval || 8)) {
+        this.hasHit = false;
+        this.rehitWait = 0;
       }
-      this.attackBox.active = !this.move.projectile && (t >= start && t < activeEnd && !this.hasHit);
-      if (this.move.invulnFrames && t < this.move.invulnFrames) this.invuln = 2;
-      if (this.move.launch && t === this.move.startup) {
-        this.vy = this.move.launch;
-        this.onGround = false;
-        this.x += this.facing * (this.move.forward || 0);
+    }
+    this.attackBox.active = !this.move.projectile && (t >= start && t < activeEnd && !this.hasHit);
+    if (this.move.invulnFrames && t < this.move.invulnFrames) this.invuln = 2;
+    if (this.move.launch && t === this.move.startup) {
+      this.vy = this.move.launch;
+      this.onGround = false;
+      this.x += this.facing * (this.move.forward || 0);
+    }
+    if (this.move.float && t === 0) {
+      this.vy = this.move.floatLift != null ? this.move.floatLift : -4;
+      this.onGround = false;
+    }
+    if (this.move.float && this.move.floatRise != null && t >= this.move.floatRise) {
+      this.vy = 0;
+    }
+    if (this.move.travel) this.vx = this.facing * this.move.travel;
+    if (this.move.projectile && t === this.move.projectileDelay) this.queuedShot = this.move;
+    if (t >= total) {
+      if (this.shotLock && this.shotLock.parent) {
+        this.vx = 0;
+      } else {
+        this.move = null;
+        this.attackBox.active = false;
+        if (!this.onGround) this.state = 'jump';
+        else this.state = (this.holdingDown && this.onGround) ? 'crouch' : 'idle';
+        this.crouching = this.state === 'crouch';
       }
-      if (this.move.float && t === 0) {
-        this.vy = this.move.floatLift != null ? this.move.floatLift : -4;
-        this.onGround = false;
-      }
-      if (this.move.float && this.move.floatRise != null && t >= this.move.floatRise) {
-        this.vy = 0;
-      }
-      if (this.move.travel) this.vx = this.facing * this.move.travel;
-      if (this.move.projectile && t === this.move.projectileDelay) this.queuedShot = this.move;
-      if (t >= total) {
-        if (this.shotLock && this.shotLock.parent) {
-          this.vx = 0;
-        } else {
-          this.move = null;
-          this.attackBox.active = false;
-          if (!this.onGround) this.state = 'jump';
-          else this.state = (this.holdingDown && this.onGround) ? 'crouch' : 'idle';
-          this.crouching = this.state === 'crouch';
-        }
-      }
-    } else if (this.state === 'hit') {
+    }
+    return true;
+  },
+
+  _updateStateMachine: function (inp) {
+    if (this._updateAttack()) return;
+
+    if (this.state === 'hit') {
       if (this.stateTime >= this.hitstun) {
         this.state = this.onGround ? 'idle' : 'jump';
       }
@@ -854,7 +874,7 @@ phina.define('Fighter', {
       this.vy = 0;
       this.dizzyTime -= 1;
       // レバガチャで回復加速（ボタン押しで追加減少）
-      var mash = (lightDown || heavyDown || kickDown || kickHeavyDown || specialDown);
+      var mash = (inp.lightDown || inp.heavyDown || inp.kickDown || inp.kickHeavyDown || inp.specialDown);
       if (mash) this.dizzyTime -= 4;
       this.starAngle += 0.18;
       for (var si = 0; si < this.stars.length; si++) {
@@ -918,9 +938,9 @@ phina.define('Fighter', {
           this.state = this.holdingBack ? 'guard' : 'crouch';
         } else {
           this.crouching = false;
-          if (left && !right) this.vx = -this.moveSpeed;
-          if (right && !left) this.vx = this.moveSpeed;
-          if (up && this.onGround) {
+          if (inp.left && !inp.right) this.vx = -this.moveSpeed;
+          if (inp.right && !inp.left) this.vx = this.moveSpeed;
+          if (inp.up && this.onGround) {
             this.vy = this.jumpVelocity;
             this.onGround = false;
             this.state = 'jump';
@@ -931,7 +951,9 @@ phina.define('Fighter', {
         }
       }
     }
+  },
 
+  _applyPhysics: function () {
     var floating = this.state === 'attack' && this.move && this.move.float;
     if (!floating) this.vy += GRAVITY;
     if (this.state === 'dead') {
@@ -959,10 +981,18 @@ phina.define('Fighter', {
     this.x = Math.clamp(this.x, margin, SCREEN_WIDTH - margin);
 
     this.scaleX = this.facing >= 0 ? 1 : -1;
-    // nameLabel removed
 
     this.alpha = (this.invuln > 0 && this.alive && this.stateTime % 4 < 2) ? 0.55 : 1;
     this._syncAnim();
     this.updateBoxes();
+  },
+
+  update: function (app) {
+    this._preUpdate();
+    var inp = this._gatherInput(app);
+    this._updateCommandAndDash(inp);
+    this._tryActions(inp);
+    this._updateStateMachine(inp);
+    this._applyPhysics();
   },
 });

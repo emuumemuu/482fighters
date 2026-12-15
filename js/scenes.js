@@ -1059,8 +1059,10 @@ phina.define('VersusScene', {
     this._spawnShot(this.p1);
     this._spawnShot(this.p2);
     this._updateShots();
-    this._tryHit(this.p1, this.p2);
-    this._tryHit(this.p2, this.p1);
+    if (!this._tryTrade()) {
+      this._tryHit(this.p1, this.p2);
+      this._tryHit(this.p2, this.p1);
+    }
     this._updateHud();
 
     this.frame += 1;
@@ -1152,6 +1154,54 @@ phina.define('VersusScene', {
       }
       return true;
     });
+  },
+
+  _canTradeHit: function (attacker, defender) {
+    if (!attacker.alive || !defender.alive) return false;
+    if (!attacker.attackBox.active || attacker.hasHit) return false;
+    if (!attacker.move || attacker.move.throw || attacker.move.super || attacker.move.projectile) return false;
+    if (!aabbOverlap(attacker.attackBox.getRect(), defender.hurtbox.getRect())) return false;
+    return true;
+  },
+
+  _tryTrade: function () {
+    if (!this._canTradeHit(this.p1, this.p2) || !this._canTradeHit(this.p2, this.p1)) return false;
+    this._applyTrade(this.p1, this.p2);
+    this._applyTrade(this.p2, this.p1);
+    this.hitstop = 5;
+    SoundFx.play('hit_heavy');
+    return true;
+  },
+
+  _applyTrade: function (attacker, defender) {
+    var move = attacker.move;
+    var dmg = Math.max(1, Math.floor((move.damage || 8) * 0.7));
+    defender.hp = Math.max(0, defender.hp - dmg);
+    attacker.hasHit = true;
+    attacker.attackBox.active = false;
+    this._applyGauge(attacker, defender, 'hit');
+
+    if (defender.hp <= 0) {
+      defender.alive = false;
+      defender.state = 'dead';
+      defender.vx = attacker.facing * 2.5;
+      defender.vy = -7;
+      defender.onGround = false;
+      defender.playAnim('dead');
+      return;
+    }
+    defender.move = null;
+    defender.hasHit = false;
+    defender.attackBox.active = false;
+    defender.crouching = false;
+    defender.state = 'hit';
+    defender.stateTime = 0;
+    defender.hitstun = Math.max(10, Math.floor((move.hitstun || 14) * 0.65));
+    defender.invuln = 6;
+    defender.vx = attacker.facing * Math.max(1.5, (move.knockback || 3) * 0.35);
+    defender.vy = -1.6;
+    defender.onGround = false;
+    defender.playAnim('hit');
   },
 
   _tryHit: function (attacker, defender) {
