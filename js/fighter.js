@@ -754,26 +754,43 @@ phina.define('Fighter', {
   },
 
   _gatherInput: function (app) {
+    if (this.cpu && this.cpuBrain) {
+      var cin = this.cpuBrain.think(this.opponent, this.shots) || {};
+      var left = !!cin.left;
+      var right = !!cin.right;
+      var down = !!cin.down;
+      var upHeld = !!cin.upHeld || !!cin.up;
+      var up = !!cin.up;
+      var fwdNow = (this.facing > 0 && right && !left) || (this.facing < 0 && left && !right);
+      var backNow = (this.facing > 0 && left && !right) || (this.facing < 0 && right && !left);
+      this._recordInput(left, right, down, upHeld, cin.light, cin.heavy, cin.kick, cin.kickHeavy, cin.special);
+      return {
+        left: left, right: right, down: down, up: up, upHeld: upHeld,
+        fwdNow: fwdNow, backNow: backNow,
+        light: !!cin.light, heavy: !!cin.heavy, kick: !!cin.kick, kickHeavy: !!cin.kickHeavy, special: !!cin.special,
+        lightDown: !!cin.lightDown, heavyDown: !!cin.heavyDown, kickDown: !!cin.kickDown,
+        kickHeavyDown: !!cin.kickHeavyDown, specialDown: !!cin.specialDown,
+      };
+    }
     var kb = app.keyboard;
-    if (this.cpu && this.cpuBrain) this.cpuBrain.think(this.opponent, this.shots);
-    var left = this.cpu ? !!this.cpuLeft : (this._pressed(kb, this.keys.left) || GamepadHub.held(this.padIndex, 'left'));
-    var right = this.cpu ? !!this.cpuRight : (this._pressed(kb, this.keys.right) || GamepadHub.held(this.padIndex, 'right'));
-    var down = this.cpu ? !!this.cpuDown : (this._pressed(kb, this.keys.down) || GamepadHub.held(this.padIndex, 'down'));
-    var upHeld = this.cpu ? !!this.cpuUp : (this._pressed(kb, this.keys.up) || GamepadHub.held(this.padIndex, 'up'));
-    var up = this.cpu ? !!this.cpuUp : (this._justPressed(kb, this.keys.up) || GamepadHub.down(this.padIndex, 'up'));
+    var left = this._pressed(kb, this.keys.left) || GamepadHub.held(this.padIndex, 'left');
+    var right = this._pressed(kb, this.keys.right) || GamepadHub.held(this.padIndex, 'right');
+    var down = this._pressed(kb, this.keys.down) || GamepadHub.held(this.padIndex, 'down');
+    var upHeld = this._pressed(kb, this.keys.up) || GamepadHub.held(this.padIndex, 'up');
+    var up = this._justPressed(kb, this.keys.up) || GamepadHub.down(this.padIndex, 'up');
     var fwdNow = (this.facing > 0 && right && !left) || (this.facing < 0 && left && !right);
     var backNow = (this.facing > 0 && left && !right) || (this.facing < 0 && right && !left);
 
-    var light = this.cpu ? !!this.cpuLight : (this._pressed(kb, this.keys.light) || GamepadHub.held(this.padIndex, 'light'));
-    var heavy = this.cpu ? !!this.cpuHeavy : (this._pressed(kb, this.keys.heavy) || GamepadHub.held(this.padIndex, 'heavy'));
-    var kick = this.cpu ? !!this.cpuKick : (this._pressed(kb, this.keys.kick) || GamepadHub.held(this.padIndex, 'kick'));
-    var kickHeavy = this.cpu ? !!this.cpuKickHeavy : (this._pressed(kb, this.keys.kickHeavy) || GamepadHub.held(this.padIndex, 'kickHeavy'));
-    var special = this.cpu ? !!this.cpuSpecial : (this._pressed(kb, this.keys.special) || GamepadHub.held(this.padIndex, 'special'));
-    var lightDown = this.cpu ? !!this.cpuLight : (this._justPressed(kb, this.keys.light) || GamepadHub.down(this.padIndex, 'light'));
-    var heavyDown = this.cpu ? !!this.cpuHeavy : (this._justPressed(kb, this.keys.heavy) || GamepadHub.down(this.padIndex, 'heavy'));
-    var kickDown = this.cpu ? !!this.cpuKick : (this._justPressed(kb, this.keys.kick) || GamepadHub.down(this.padIndex, 'kick'));
-    var kickHeavyDown = this.cpu ? !!this.cpuKickHeavy : (this._justPressed(kb, this.keys.kickHeavy) || GamepadHub.down(this.padIndex, 'kickHeavy'));
-    var specialDown = this.cpu ? !!this.cpuSpecial : (this._justPressed(kb, this.keys.special) || GamepadHub.down(this.padIndex, 'special'));
+    var light = this._pressed(kb, this.keys.light) || GamepadHub.held(this.padIndex, 'light');
+    var heavy = this._pressed(kb, this.keys.heavy) || GamepadHub.held(this.padIndex, 'heavy');
+    var kick = this._pressed(kb, this.keys.kick) || GamepadHub.held(this.padIndex, 'kick');
+    var kickHeavy = this._pressed(kb, this.keys.kickHeavy) || GamepadHub.held(this.padIndex, 'kickHeavy');
+    var special = this._pressed(kb, this.keys.special) || GamepadHub.held(this.padIndex, 'special');
+    var lightDown = this._justPressed(kb, this.keys.light) || GamepadHub.down(this.padIndex, 'light');
+    var heavyDown = this._justPressed(kb, this.keys.heavy) || GamepadHub.down(this.padIndex, 'heavy');
+    var kickDown = this._justPressed(kb, this.keys.kick) || GamepadHub.down(this.padIndex, 'kick');
+    var kickHeavyDown = this._justPressed(kb, this.keys.kickHeavy) || GamepadHub.down(this.padIndex, 'kickHeavy');
+    var specialDown = this._justPressed(kb, this.keys.special) || GamepadHub.down(this.padIndex, 'special');
 
     this._recordInput(left, right, down, upHeld, light, heavy, kick, kickHeavy, special);
 

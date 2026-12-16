@@ -39,14 +39,12 @@ phina.define('CpuController', {
     this.left = 0;
     this.wait = 0;
     this.pending = null;
-    this._clear();
   },
 
   think: function (opponent, shots) {
     var f = this.fighter;
     if (!f.alive || !opponent) {
-      this._clear();
-      return;
+      return this._emptyInput();
     }
     var threat = this._threat(opponent);
     if (this.plan && this.plan.cancelable && (threat || this._shotNear(shots))) {
@@ -54,8 +52,7 @@ phina.define('CpuController', {
     }
     if (this.wait > 0) {
       this.wait -= 1;
-      this._clear();
-      return;
+      return this._emptyInput();
     }
     if (!this.plan && this.pending) {
       this.plan = this.pending;
@@ -64,7 +61,7 @@ phina.define('CpuController', {
       this.left = 0;
     }
     if (!this.plan) this._decide(opponent, shots);
-    this._emit();
+    return this._emit();
   },
 
   _threat: function (opponent) {
@@ -140,7 +137,6 @@ phina.define('CpuController', {
   _queue: function (plan, delay) {
     this.pending = plan;
     this.wait = delay;
-    this._clear();
   },
 
   _set: function (plan) {
@@ -205,43 +201,42 @@ phina.define('CpuController', {
 
   _emit: function () {
     var f = this.fighter;
-    this._clear();
-    if (!this.plan) return;
+    if (!this.plan) return this._emptyInput();
     var steps = this.plan.steps;
     if (this.step >= steps.length) {
       this.plan = null;
-      return;
+      return this._emptyInput();
     }
     var step = steps[this.step];
     if (this.left <= 0) this.left = step.frames;
     var face = f.facing >= 0 ? 1 : -1;
-    f.cpuRight = !!(step.fwd && face > 0) || !!(step.back && face < 0);
-    f.cpuLeft = !!(step.fwd && face < 0) || !!(step.back && face > 0);
-    f.cpuDown = !!step.down;
-    f.cpuUp = !!step.up;
-    f.cpuLight = !!step.light;
-    f.cpuHeavy = !!step.heavy;
-    f.cpuKick = !!step.kick;
-    f.cpuKickHeavy = !!step.kickHeavy;
-    f.cpuSpecial = !!step.special;
-    f.cpuLightHeld = !!step.light || !!step.lightHeld;
-    f.cpuHeavyHeld = !!step.heavy || !!step.heavyHeld;
+    var inp = {
+      left: !!(step.fwd && face < 0) || !!(step.back && face > 0),
+      right: !!(step.fwd && face > 0) || !!(step.back && face < 0),
+      down: !!step.down,
+      up: !!step.up,
+      upHeld: !!step.up,
+      light: !!step.light,
+      heavy: !!step.heavy,
+      kick: !!step.kick,
+      kickHeavy: !!step.kickHeavy,
+      special: !!step.special,
+      lightDown: !!step.light,
+      heavyDown: !!step.heavy,
+      kickDown: !!step.kick,
+      kickHeavyDown: !!step.kickHeavy,
+      specialDown: !!step.special,
+    };
     this.left -= 1;
     if (this.left <= 0) this.step += 1;
+    return inp;
   },
 
-  _clear: function () {
-    var f = this.fighter;
-    f.cpuLeft = false;
-    f.cpuRight = false;
-    f.cpuDown = false;
-    f.cpuUp = false;
-    f.cpuLight = false;
-    f.cpuHeavy = false;
-    f.cpuKick = false;
-    f.cpuKickHeavy = false;
-    f.cpuSpecial = false;
-    f.cpuLightHeld = false;
-    f.cpuHeavyHeld = false;
+  _emptyInput: function () {
+    return {
+      left: false, right: false, down: false, up: false, upHeld: false,
+      light: false, heavy: false, kick: false, kickHeavy: false, special: false,
+      lightDown: false, heavyDown: false, kickDown: false, kickHeavyDown: false, specialDown: false,
+    };
   },
 });
