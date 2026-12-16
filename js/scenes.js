@@ -770,7 +770,7 @@ phina.define('VersusScene', {
       strokeWidth: 4,
     }).addChildTo(this).setPosition(SCREEN_WIDTH / 2, 36);
 
-    Label({
+    this.stageLabel = Label({
       text: this.stageData.name,
       fontSize: 12,
       fill: '#ffe08a',
@@ -1476,6 +1476,7 @@ phina.define('VersusScene', {
     }
     if (stage.rain) this._createRain();
     if (!this.demo) SoundFx.playBgm(stage.image);
+    if (this.stageLabel) this.stageLabel.text = stage.name;
   },
 
   _beginFadeOut: function () {
