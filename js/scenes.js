@@ -1064,11 +1064,7 @@ phina.define('VersusScene', {
     }
     this._spawnShot(this.p1);
     this._spawnShot(this.p2);
-    this._updateShots();
-    if (!this._tryTrade()) {
-      this._tryHit(this.p1, this.p2);
-      this._tryHit(this.p2, this.p1);
-    }
+    this._resolveHits();
     this._updateHud();
 
     this.frame += 1;
@@ -1120,8 +1116,102 @@ phina.define('VersusScene', {
     fighter.queuedShot = null;
   },
 
-  _updateShots: function () {
-    var self = this;
+  _resolveHits: function () {
+    // shot vs shot cancel first
+    this._cancelOverlappingShots();
+
+    var melee = [];
+    if (this._canMeleeHit(this.p1, this.p2)) melee.push({ attacker: this.p1, defender: this.p2 });
+    if (this._canMeleeHit(this.p2, this.p1)) melee.push({ attacker: this.p2, defender: this.p1 });
+
+    var shots = this._collectShotHits();
+
+    // priority: mutual melee trade > single melee > shots
+    if (melee.length === 2 && this._canTradeHit(this.p1, this.p2) && this._canTradeHit(this.p2, this.p1)) {
+      this._applyTrade(this.p1, this.p2);
+      this._applyTrade(this.p2, this.p1);
+      this.hitstop = TRADE_HITSTOP;
+      SoundFx.play('hit_heavy');
+      // shots ignored on trade frame
+      return;
+    }
+
+    var hitThisFrame = {};
+    for (var i = 0; i < melee.length; i++) {
+      var m = melee[i];
+      this._applyMeleeHit(m.attacker, m.defender);
+      hitThisFrame[m.defender.name] = true;
+    }
+    for (var j = 0; j < shots.length; j++) {
+      var s = shots[j];
+      if (hitThisFrame[s.defender.name]) continue; // melee priority
+      this._applyShotHit(s.shot, s.defender);
+    }
+  },
+
+  _canMeleeHit: function (attacker, defender) {
+    if (!attacker.alive || !defender.alive) return false;
+    if (!attacker.attackBox.active || attacker.hasHit) return false;
+    if (!attacker.move || attacker.move.projectile) return false;
+    return aabbOverlap(attacker.attackBox.getRect(), defender.hurtbox.getRect());
+  },
+
+  _collectShotHits: function () {
+    var hits = [];
+    for (var i = 0; i < this.shots.length; i++) {
+      var shot = this.shots[i];
+      if (!shot.parent || shot.hasHit || shot.rehitTimer > 0) continue;
+      var defender = shot.owner === this.p1 ? this.p2 : this.p1;
+      if (!defender.alive) continue;
+      if (aabbOverlap(shot.getRect(), defender.hurtbox.getRect())) {
+        hits.push({ shot: shot, defender: defender });
+      }
+    }
+    return hits;
+  },
+
+  _applyMeleeHit: function (attacker, defender) {
+    var isThrow = !!(attacker.move && attacker.move.throw);
+    if (isThrow) defender.thrower = attacker;
+    var hit = defender.takeHit(attacker.move, attacker.facing);
+    if (!hit && isThrow) defender.thrower = null;
+    if (!hit) return;
+    attacker.hasHit = true;
+    attacker.attackBox.active = false;
+    this._applyGauge(attacker, defender, hit);
+    SoundFx.impact(hit, attacker.move);
+    if (hit === 'block') this.hitstop = 2;
+    else if (hit === 'tech') {
+      defender.thrower = null;
+      attacker._throwBreak(-attacker.facing);
+      this.hitstop = 4;
+    } else if (hit === 'super') {
+      defender.thrower = null;
+      this._startCinematic(attacker, defender);
+    } else if (hit === 'throw') {
+      attacker.startThrowing();
+      this.hitstop = 6;
+    } else {
+      defender.thrower = null;
+      this.hitstop = attacker.move === MOVES.heavy ? 6 : 3;
+    }
+  },
+
+  _applyShotHit: function (shot, defender) {
+    var result = defender.takeHit(shot.move, shot.facing);
+    if (!result) return;
+    SoundFx.impact(result, shot.move);
+    this._applyGauge(shot.owner, defender, result);
+    this.hitstop = result === 'block' ? 2 : 4;
+    if (shot.persistent) {
+      shot.rehitTimer = shot.rehitInterval || 20;
+    } else {
+      shot.hasHit = true;
+      shot.remove();
+    }
+  },
+
+  _cancelOverlappingShots: function () {
     var list = this.shots;
     for (var i = 0; i < list.length; i++) {
       var a = list[i];
@@ -1140,26 +1230,7 @@ phina.define('VersusScene', {
         }
       }
     }
-    this.shots = list.filter(function (shot) {
-      if (!shot.parent || shot.hasHit) return false;
-      var defender = shot.owner === self.p1 ? self.p2 : self.p1;
-      if (defender.alive && shot.rehitTimer <= 0 && aabbOverlap(shot.getRect(), defender.hurtbox.getRect())) {
-        var result = defender.takeHit(shot.move, shot.facing);
-        if (result) {
-          SoundFx.impact(result, shot.move);
-          self._applyGauge(shot.owner, defender, result);
-          self.hitstop = result === 'block' ? 2 : 4;
-          if (shot.persistent) {
-            shot.rehitTimer = shot.rehitInterval || 20;
-          } else {
-            shot.hasHit = true;
-            shot.remove();
-            return false;
-          }
-        }
-      }
-      return true;
-    });
+    this.shots = list.filter(function (s) { return s.parent && !s.hasHit; });
   },
 
   _canTradeHit: function (attacker, defender) {
@@ -1167,15 +1238,6 @@ phina.define('VersusScene', {
     if (!attacker.attackBox.active || attacker.hasHit) return false;
     if (!attacker.move || attacker.move.throw || attacker.move.super || attacker.move.projectile) return false;
     if (!aabbOverlap(attacker.attackBox.getRect(), defender.hurtbox.getRect())) return false;
-    return true;
-  },
-
-  _tryTrade: function () {
-    if (!this._canTradeHit(this.p1, this.p2) || !this._canTradeHit(this.p2, this.p1)) return false;
-    this._applyTrade(this.p1, this.p2);
-    this._applyTrade(this.p2, this.p1);
-    this.hitstop = TRADE_HITSTOP;
-    SoundFx.play('hit_heavy');
     return true;
   },
 
@@ -1208,38 +1270,6 @@ phina.define('VersusScene', {
     defender.vy = -1.6;
     defender.onGround = false;
     defender.playAnim('hit');
-  },
-
-  _tryHit: function (attacker, defender) {
-    if (!attacker.attackBox.active || attacker.hasHit) return;
-    if (!defender.alive) return;
-    if (aabbOverlap(attacker.attackBox.getRect(), defender.hurtbox.getRect())) {
-      var isThrow = !!(attacker.move && attacker.move.throw);
-      if (isThrow) defender.thrower = attacker;
-      var hit = defender.takeHit(attacker.move, attacker.facing);
-      if (!hit && isThrow) defender.thrower = null;
-      if (hit) {
-        attacker.hasHit = true;
-        attacker.attackBox.active = false;
-        this._applyGauge(attacker, defender, hit);
-        SoundFx.impact(hit, attacker.move);
-        if (hit === 'block') this.hitstop = 2;
-        else if (hit === 'tech') {
-          defender.thrower = null;
-          attacker._throwBreak(-attacker.facing);
-          this.hitstop = 4;
-        } else if (hit === 'super') {
-          defender.thrower = null;
-          this._startCinematic(attacker, defender);
-        } else if (hit === 'throw') {
-          attacker.startThrowing();
-          this.hitstop = 6;
-        } else {
-          defender.thrower = null;
-          this.hitstop = attacker.move === MOVES.heavy ? 6 : 3;
-        }
-      }
-    }
   },
 
   _startCinematic: function (attacker, defender) {
