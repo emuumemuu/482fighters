@@ -1,5 +1,11 @@
 phina.globalize();
 
+// trade tuning
+var TRADE_DAMAGE_MULT = 0.7;
+var TRADE_HITSTUN_MULT = 0.65;
+var TRADE_KB_MULT = 0.35;
+var TRADE_HITSTOP = 5;
+
 phina.define('GameTitleScene', {
   superClass: 'DisplayScene',
 
@@ -1168,14 +1174,14 @@ phina.define('VersusScene', {
     if (!this._canTradeHit(this.p1, this.p2) || !this._canTradeHit(this.p2, this.p1)) return false;
     this._applyTrade(this.p1, this.p2);
     this._applyTrade(this.p2, this.p1);
-    this.hitstop = 5;
+    this.hitstop = TRADE_HITSTOP;
     SoundFx.play('hit_heavy');
     return true;
   },
 
   _applyTrade: function (attacker, defender) {
     var move = attacker.move;
-    var dmg = Math.max(1, Math.floor((move.damage || 8) * 0.7));
+    var dmg = Math.max(1, Math.floor((move.damage || 8) * TRADE_DAMAGE_MULT));
     defender.hp = Math.max(0, defender.hp - dmg);
     attacker.hasHit = true;
     attacker.attackBox.active = false;
@@ -1196,9 +1202,9 @@ phina.define('VersusScene', {
     defender.crouching = false;
     defender.state = 'hit';
     defender.stateTime = 0;
-    defender.hitstun = Math.max(10, Math.floor((move.hitstun || 14) * 0.65));
+    defender.hitstun = Math.max(10, Math.floor((move.hitstun || 14) * TRADE_HITSTUN_MULT));
     defender.invuln = 6;
-    defender.vx = attacker.facing * Math.max(1.5, (move.knockback || 3) * 0.35);
+    defender.vx = attacker.facing * Math.max(1.5, (move.knockback || 3) * TRADE_KB_MULT);
     defender.vy = -1.6;
     defender.onGround = false;
     defender.playAnim('hit');

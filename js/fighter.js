@@ -7,6 +7,16 @@ var JUMP_VELOCITY = -14.5;
 var GRAVITY = 0.55;
 var MAX_HP = 100;
 
+// combat tuning
+var STUN_DECAY = 0.18;
+var STUN_DAMAGE_MULT = 2.1; // 1.4 * 1.5
+var BLOCK_STUN_MULT = 0.55;
+var BLOCK_KB_MULT = 0.35;
+var THROW_HOLD = 18;
+var DIZZY_DURATION = 180;
+var SCREEN_MARGIN = 36;
+var INVULN_FLASH_ALPHA = 0.55;
+
 var MOVES = {
   light: {
     anim: 'attack_light',
@@ -187,7 +197,7 @@ phina.define('Fighter', {
     this.stun = 0;
     this.maxStun = 100;
     this.dizzyTime = 0;
-    this.dizzyDuration = 180;
+    this.dizzyDuration = DIZZY_DURATION;
     this.cmdBuf = [];
     this.gaugeDeny = 0;
     this.inputLog = [];
@@ -555,11 +565,11 @@ phina.define('Fighter', {
   },
 
   block: function (move, dir) {
-    var stun = Math.max(6, Math.floor((move.hitstun || 12) * 0.55));
+    var stun = Math.max(6, Math.floor((move.hitstun || 12) * BLOCK_STUN_MULT));
     this.state = 'blockstun';
     this.stateTime = 0;
     this.blockstun = stun;
-    this.vx = dir * Math.max(1.2, (move.knockback || 3) * 0.35);
+    this.vx = dir * Math.max(1.2, (move.knockback || 3) * BLOCK_KB_MULT);
     this.vy = 0;
     this.move = null;
     this.hasHit = false;
@@ -601,7 +611,7 @@ phina.define('Fighter', {
     this.attackBox.visible = false;
     this.crouching = false;
     // ピヨりゲージ加算
-    var add = move.stun != null ? move.stun : Math.floor((move.damage || 8) * 1.4 * 1.5);
+    var add = move.stun != null ? move.stun : Math.floor((move.damage || 8) * STUN_DAMAGE_MULT);
     this.stun = Math.min(this.maxStun, this.stun + add);
     if (this.stun >= this.maxStun && this.hp > 0) {
       this.enterDizzy();
@@ -622,7 +632,7 @@ phina.define('Fighter', {
       }
       this.state = 'thrown';
       this.stateTime = 0;
-      this.throwHold = 18;
+      this.throwHold = THROW_HOLD;
       this.throwLaunch = move.knockback || 8;
       this.throwType = move.throwType || 'ippon';
       this.throwDir = this.throwType === 'tomoe' ? -dir : dir;
@@ -653,7 +663,7 @@ phina.define('Fighter', {
   startThrowing: function () {
     this.state = 'throwing';
     this.stateTime = 0;
-    this.throwHold = 18;
+    this.throwHold = THROW_HOLD;
     this.vx = 0;
     this.vy = 0;
     this.move = null;
@@ -739,7 +749,7 @@ phina.define('Fighter', {
     this.stateTime += 1;
     // スタンゲージ減衰（ピヨり中・ヒット中は減衰しない）
     if (this.state !== 'hit' && this.state !== 'blockstun' && this.state !== 'dizzy' && this.state !== 'thrown') {
-      this.stun = Math.max(0, this.stun - 0.18);
+      this.stun = Math.max(0, this.stun - STUN_DECAY);
     }
   },
 
@@ -977,12 +987,12 @@ phina.define('Fighter', {
       this.crouching = false;
     }
 
-    var margin = 36;
+    var margin = SCREEN_MARGIN;
     this.x = Math.clamp(this.x, margin, SCREEN_WIDTH - margin);
 
     this.scaleX = this.facing >= 0 ? 1 : -1;
 
-    this.alpha = (this.invuln > 0 && this.alive && this.stateTime % 4 < 2) ? 0.55 : 1;
+    this.alpha = (this.invuln > 0 && this.alive && this.stateTime % 4 < 2) ? INVULN_FLASH_ALPHA : 1;
     this._syncAnim();
     this.updateBoxes();
   },
