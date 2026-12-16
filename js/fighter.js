@@ -113,6 +113,7 @@ var MOVES = {
     boxW: 42, boxH: 86, boxX: 40, boxY: -8,
     throw: true,
     throwType: 'ippon',
+    techWindow: 8,
   },
   throw_tomoe: {
     anim: 'attack_throw',
@@ -121,6 +122,7 @@ var MOVES = {
     boxW: 42, boxH: 86, boxX: 40, boxY: -8,
     throw: true,
     throwType: 'tomoe',
+    techWindow: 8,
   },
   shungoku: {
     anim: 'attack_throw',
@@ -596,7 +598,8 @@ phina.define('Fighter', {
       this.playAnim('hit');
       return 'super';
     }
-    if (move && move.throw && this.state === 'attack' && this.move && this.move.throw && this.stateTime <= 8) {
+    var techWindow = (this.move && this.move.techWindow != null) ? this.move.techWindow : 8;
+    if (move && move.throw && this.state === 'attack' && this.move && this.move.throw && this.stateTime <= techWindow) {
       this._throwBreak(dir);
       return 'tech';
     }
