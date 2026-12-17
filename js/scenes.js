@@ -1137,8 +1137,10 @@ phina.define('VersusScene', {
 
     // priority: mutual melee trade > single melee > shots
     if (melee.length === 2 && this._canTradeHit(this.p1, this.p2) && this._canTradeHit(this.p2, this.p1)) {
-      this._applyTrade(this.p1, this.p2);
-      this._applyTrade(this.p2, this.p1);
+      var move1 = this.p1.move;
+      var move2 = this.p2.move;
+      this._applyTrade(this.p1, this.p2, move1);
+      this._applyTrade(this.p2, this.p1, move2);
       this.hitstop = TRADE_HITSTOP;
       SoundFx.play('hit_heavy');
       // shots ignored on trade frame
@@ -1250,8 +1252,9 @@ phina.define('VersusScene', {
     return true;
   },
 
-  _applyTrade: function (attacker, defender) {
-    var move = attacker.move;
+  _applyTrade: function (attacker, defender, move) {
+    move = move || attacker.move;
+    if (!move) return;
     var dmg = Math.max(1, Math.floor((move.damage || 8) * TRADE_DAMAGE_MULT));
     defender.hp = Math.max(0, defender.hp - dmg);
     attacker.hasHit = true;
