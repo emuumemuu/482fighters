@@ -146,11 +146,20 @@ phina.define('HowToScene', {
     }).addChildTo(this).setPosition(this.gridX.center(), 70);
 
     Label({
-      text: '1P: A/D 移動  W ジャンプ  S しゃがみ  G弱P H強P B弱K N強K M必殺\n2P: ←/→ 移動  ↑ジャンプ  ↓しゃがみ  8弱P 9強P I弱K O強K P必殺\nパッド: 十字/スティック 移動  Y弱P  X強P  A弱K  B強K  L必殺  START決定\n※パッドのボタン配置はOPTIONで変更可能\n必殺  前+必殺 波動(2ゲージ)  後+必殺 竜巻(1ゲージ)  上+必殺 昇龍(0ゲージ)  下+必殺 瞬獄殺(3ゲージ)\n投げ  前+弱or強P 一本背負い    後+弱or強P 巴投げ',
+      text:
+        '1P: AWSD 移動  G弱P H強P B弱K N強K M必殺\n' +
+        '2P: カーソルキー 移動  8弱P 9強P I弱K O強K P必殺\n' +
+        'パッド: 十字/スティック 移動  Y弱P  X強P  A弱K  B強K  R必殺  START決定\n' +
+        '※パッドのボタン配置はOPTIONで変更可能\n\n' +
+        '投げ技\n前+弱or強P 一本背負い\n後+弱or強P 巴投げ　　\n\n' +
+        '必殺技\n前+必殺 必殺技A(1ゲージ or 2ゲージ)\n' +
+        '後+必殺 必殺技B(1ゲージ)　　　　　 \n' +
+        '上+必殺 必殺技C(0ゲージ)　　　　　 \n' +
+        '下+必殺 必殺技D(3ゲージ)　　　　　 ',
       fontSize: 20,
       fill: '#ddd',
       align: 'center',
-    }).addChildTo(this).setPosition(this.gridX.center(), 240);
+    }).addChildTo(this).setPosition(this.gridX.center(), 280);
 
     Label({
       text: 'SPACE / START / ESC / SELECT でタイトルへ',

@@ -1,4 +1,4 @@
-const CACHE_NAME = '482fighters-v18';
+const CACHE_NAME = '482fighters-v19';
 
 const PRECACHE = [
   './',
